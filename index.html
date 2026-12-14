@@ -1,0 +1,1940 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AdCraft Prompt Studio — Commercial AI Image & Video Prompt Architect</title>
+
+  <!-- Google Fonts: Inter, Oswald, Playfair Display, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Oswald:wght@500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Oswald', 'sans-serif'],
+            serif: ['Playfair Display', 'serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            ui: {
+              app: 'var(--bg-app)',
+              panel: 'var(--bg-panel)',
+              elevated: 'var(--bg-elevated)',
+              input: 'var(--bg-input)',
+              border: 'var(--border-subtle)',
+              borderStrong: 'var(--border-strong)',
+              text: 'var(--text-primary)',
+              sub: 'var(--text-secondary)',
+              muted: 'var(--text-muted)',
+              accent: 'var(--accent)',
+              accentHover: 'var(--accent-hover)',
+              accentSoft: 'var(--accent-soft)',
+              accentFg: 'var(--accent-fg)',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* =========================================================================
+       PROJECT UI THEME SYSTEM (CSS VARIABLES)
+       ========================================================================= */
+    :root {
+      --bg-app: #0b0c10;
+      --bg-panel: #14161e;
+      --bg-elevated: #1c202c;
+      --bg-input: #0f1118;
+      --border-subtle: #252a38;
+      --border-strong: #374056;
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #8b95a9;
+      --accent: #f97316;
+      --accent-hover: #fb923c;
+      --accent-soft: rgba(249, 115, 22, 0.14);
+      --accent-fg: #ffffff;
+      --grid-dot: rgba(255, 255, 255, 0.07);
+      --shadow-card: 0 8px 24px -8px rgba(0, 0, 0, 0.45);
+      color-scheme: dark;
+    }
+
+    body, header, section, div, button, input, select, textarea {
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.15s ease;
+    }
+
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: var(--bg-app); }
+    ::-webkit-scrollbar-thumb { background: var(--border-subtle); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--border-strong); }
+
+    input[type="color"] {
+      -webkit-appearance: none;
+      border: none;
+      padding: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+    input[type="color"]::-webkit-color-swatch {
+      border: 1px solid var(--border-strong);
+      border-radius: 0.5rem;
+    }
+
+    #wireframe-canvas {
+      transition: aspect-ratio 0.35s cubic-bezier(0.4, 0, 0.2, 1), background 0.3s ease;
+    }
+
+    .writing-vertical {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+    }
+
+    .studio-grid-bg {
+      background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+
+    .panel-shadow { box-shadow: var(--shadow-card); }
+  </style>
+</head>
+<body class="bg-ui-app text-ui-text font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- =========================================================================
+       1. TOP STICKY NAVIGATION BAR & PROJECT UI THEME CHANGER
+       ========================================================================= -->
+  <header class="sticky top-0 z-40 bg-ui-app/90 backdrop-blur-md border-b border-ui-border">
+    <div class="max-w-[1640px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+
+      <!-- Brand Mark -->
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-ui-accent flex items-center justify-center shadow-lg shrink-0">
+          <svg class="w-5 h-5 text-ui-accentFg" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-base font-bold tracking-tight text-ui-text leading-tight">AdCraft Prompt Studio</h1>
+          <p class="text-[11px] text-ui-muted hidden sm:block">Commercial AI Image &amp; Video Prompt Architect</p>
+        </div>
+      </div>
+
+      <!-- Image Ad / Video Ad Mode Toggle Pill -->
+      <div class="flex items-center bg-ui-panel border border-ui-border rounded-full p-1">
+        <button id="btn-mode-image" onclick="setMode('image')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 bg-ui-accent text-ui-accentFg shadow-sm">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          Image Ad
+        </button>
+        <button id="btn-mode-video" onclick="setMode('video')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 text-ui-muted hover:text-ui-text">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+          Video Ad
+        </button>
+      </div>
+
+      <!-- Header Actions: Templates (28), Random Combo, Theme Changer, History, JSON -->
+      <div class="flex flex-wrap items-center gap-2">
+
+        <!-- Templates (28) Button -->
+        <button onclick="openTemplateGallery()" class="px-3 py-2 rounded-xl bg-ui-accent hover:bg-ui-accentHover text-ui-accentFg text-xs font-semibold flex items-center gap-1.5 shadow-sm">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+          <span>Templates (28)</span>
+        </button>
+
+        <!-- Random Combo Button -->
+        <button onclick="fullRandomCombo()" title="Generate Intelligent Random Combo" class="px-3 py-2 rounded-xl bg-ui-panel hover:bg-ui-elevated border border-ui-border text-xs font-semibold text-ui-text flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 text-ui-accent" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/></svg>
+          <span class="hidden sm:inline">Random Combo</span>
+        </button>
+
+        <!-- Quick Dark / Light Toggle -->
+        <button onclick="toggleQuickLightDark()" title="Quick Dark / Light Mode" class="p-2 rounded-xl bg-ui-panel hover:bg-ui-elevated border border-ui-border text-ui-sub hover:text-ui-text">
+          <svg id="icon-sun" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          <svg id="icon-moon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+        </button>
+
+        <!-- Project Theme Popover -->
+        <div class="relative" id="theme-popover-root">
+          <button type="button" onclick="toggleThemePopover()" class="px-3 py-2 rounded-xl bg-ui-panel hover:bg-ui-elevated border border-ui-border text-xs font-semibold text-ui-text flex items-center gap-2">
+            <span class="w-3 h-3 rounded-full border border-white/30 bg-ui-accent shrink-0"></span>
+            <span id="header-theme-label" class="text-ui-accent">Obsidian</span>
+            <svg class="w-3.5 h-3.5 text-ui-muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+
+          <div id="theme-popover" class="hidden absolute right-0 mt-2 w-80 bg-ui-panel border border-ui-borderStrong rounded-2xl p-4 shadow-2xl z-50 space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="text-xs font-bold text-ui-text uppercase tracking-wider">Project UI Theme</h3>
+                <p class="text-[10px] text-ui-muted">Changes the entire studio interface</p>
+              </div>
+              <button onclick="toggleThemePopover()" class="text-ui-muted hover:text-ui-text text-base leading-none px-1">&times;</button>
+            </div>
+            <div id="ui-theme-grid" class="grid grid-cols-2 gap-2"></div>
+            <div class="pt-3 border-t border-ui-border space-y-2">
+              <div class="flex items-center justify-between">
+                <label class="text-[11px] font-semibold text-ui-sub">Custom UI Accent Color</label>
+                <button onclick="resetCustomUiAccent()" class="text-[10px] font-medium text-ui-accent hover:underline">Reset</button>
+              </div>
+              <div class="flex items-center gap-2.5 bg-ui-input border border-ui-border rounded-xl p-2">
+                <input id="pick-ui-accent" type="color" oninput="applyCustomUiAccent(this.value)" class="w-7 h-7 shrink-0" />
+                <input id="hex-ui-accent" type="text" oninput="applyCustomUiAccentHex(this.value)" maxlength="7" class="w-full bg-transparent text-xs font-mono text-ui-text uppercase focus:outline-none" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Export / Import JSON -->
+        <button onclick="openModal('modal-json')" title="Export / Import Brand JSON" class="px-2.5 py-2 rounded-xl bg-ui-panel hover:bg-ui-elevated border border-ui-border text-xs font-medium text-ui-sub hover:text-ui-text flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+          <span class="hidden xl:inline">JSON</span>
+        </button>
+
+        <!-- History Drawer -->
+        <button onclick="openHistoryDrawer()" title="Prompt History" class="px-3 py-2 rounded-xl bg-ui-panel hover:bg-ui-elevated border border-ui-border text-xs font-medium text-ui-sub hover:text-ui-text flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <span class="hidden md:inline">History</span>
+          <span id="history-badge" class="px-1.5 py-0.5 rounded-full bg-ui-accentSoft text-ui-accent text-[10px] font-bold leading-none">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       MAIN 2-COLUMN RESPONSIVE WORKSPACE
+       ========================================================================= -->
+  <main class="flex-1 max-w-[1640px] w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+    <!-- LEFT COLUMN (7 cols): QUICK TEMPLATES & RANDOMIZER + 7-SECTION CONFIGURATOR -->
+    <div class="lg:col-span-7 space-y-4">
+
+      <!-- QUICK TEMPLATES & INTELLIGENT RANDOMIZER BAR -->
+      <section class="bg-ui-panel border border-ui-border rounded-2xl p-4 panel-shadow space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-xs font-bold uppercase tracking-wider text-ui-text flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-ui-accent"></span>
+              Quick Templates &amp; Intelligent Randomizer
+            </h2>
+            <p class="text-[11px] text-ui-muted">One-click agency templates or smart mix-and-match remixing</p>
+          </div>
+          <button onclick="openTemplateGallery()" class="text-xs font-semibold text-ui-accent hover:underline flex items-center gap-1">
+            Browse All 28 Templates &rarr;
+          </button>
+        </div>
+
+        <!-- Scrollable 6 Featured Templates Strip -->
+        <div id="featured-templates-strip" class="flex gap-2.5 overflow-x-auto pb-1.5">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Smart Random Combo & Partial Remix Toolbar -->
+        <div class="pt-2.5 border-t border-ui-border flex flex-wrap items-center gap-2">
+          <button onclick="fullRandomCombo()" class="px-3 py-1.5 rounded-xl bg-ui-accent hover:bg-ui-accentHover text-ui-accentFg text-[11px] font-semibold flex items-center gap-1.5 shadow-sm">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg>
+            Full Random Combo
+          </button>
+          <button onclick="remixKeepBrand()" class="px-2.5 py-1.5 rounded-xl bg-ui-input hover:bg-ui-elevated border border-ui-border text-[11px] font-medium text-ui-text">
+            Keep Brand, Randomize Scene
+          </button>
+          <button onclick="remixPaletteOnly()" class="px-2.5 py-1.5 rounded-xl bg-ui-input hover:bg-ui-elevated border border-ui-border text-[11px] font-medium text-ui-sub hover:text-ui-text">
+            Remix Palette Only
+          </button>
+          <button onclick="remixCameraLighting()" class="px-2.5 py-1.5 rounded-xl bg-ui-input hover:bg-ui-elevated border border-ui-border text-[11px] font-medium text-ui-sub hover:text-ui-text">
+            Remix Camera &amp; Lighting
+          </button>
+          <button onclick="remixCopyLayout()" class="px-2.5 py-1.5 rounded-xl bg-ui-input hover:bg-ui-elevated border border-ui-border text-[11px] font-medium text-ui-sub hover:text-ui-text">
+            Remix Copy &amp; Layout
+          </button>
+        </div>
+      </section>
+
+      <!-- SECTION A: BRAND PRESETS & CUSTOM BRAND SAVER -->
+      <section class="bg-ui-panel border border-ui-border rounded-2xl overflow-hidden panel-shadow">
+        <button type="button" onclick="toggleAccordion('sec-a')" class="w-full px-5 py-4 flex items-center justify-between text-left hover:bg-ui-elevated/50">
+          <div class="flex items-center gap-3">
+            <span class="w-6 h-6 rounded-lg bg-ui-accentSoft text-ui-accent text-xs font-bold flex items-center justify-center">A</span>
+            <div>
+              <h2 class="text-sm font-semibold text-ui-text">Brand Presets &amp; Custom Brand Saver</h2>
+              <p class="text-[11px] text-ui-muted">6 saved shop brand identities + save your own custom brands</p>
+            </div>
+          </div>
+          <svg id="icon-sec-a" class="w-4 h-4 text-ui-muted transition-transform rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+        </button>
+
+        <div id="sec-a" class="px-5 pb-5 pt-3 border-t border-ui-border space-y-4">
+          <div id="brand-presets-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+          <div id="custom-brands-wrap" class="hidden space-y-2 pt-2 border-t border-ui-border">
+            <div class="text-[11px] font-semibold text-ui-muted uppercase tracking-wider">My Custom Saved Brands</div>
+            <div id="custom-brands-list" class="flex flex-wrap gap-2"></div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <button onclick="openModal('modal-save-brand')" class="px-3.5 py-2 rounded-xl bg-ui-accent hover:bg-ui-accentHover text-ui-accentFg text-xs font-semibold flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+              Save Current Brand
+            </button>
+            <button onclick="openModal('modal-json')" class="px-3.5 py-2 rounded-xl bg-ui-input hover:bg-ui-elevated border border-ui-border text-xs font-medium text-ui-sub hover:text-ui-text">
+              Export / Import JSON
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION B: ASPECT RATIO & LAYOUT ARCHITECTURE -->
+      <section class="bg-ui-panel border border-ui-border rounded-2xl overflow-hidden panel-shadow">
+        <button type="button" onclick="toggleAccordion('sec-b')" class="w-full px-5 py-4 flex items-center justify-between text-left hover:bg-ui-elevated/50">
+          <div class="flex items-center gap-3">
+            <span class="w-6 h-6 rounded-lg bg-ui-accentSoft text-ui-accent text-xs font-bold flex items-center justify-center">B</span>
+            <div>
+              <h2 class="text-sm font-semibold text-ui-text">Aspect Ratio &amp; Layout Architecture</h2>
+              <p class="text-[11px] text-ui-muted">7 proportional canvas ratios, layout modes, and vertical side hairline toggle</p>
+            </div>
+          </div>
+          <svg id="icon-sec-b" class="w-4 h-4 text-ui-muted transition-transform rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+        </button>
+
+        <div id="sec-b" class="px-5 pb-5 pt-3 border-t border-ui-border space-y-4">
+          <div id="aspect-selector" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2"></div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 items-center">
+            <div>
+              <label class="block text-xs font-medium text-ui-sub mb-1.5">Layout Architecture Mode</label>
+              <select id="inp-layoutMode" onchange="updateField('layoutMode', this.value)" class="w-full bg-ui-input border border-ui-border rounded-xl px-3.5 py-2.5 text-xs text-ui-text focus:outline-none focus:border-ui-accent">
+                <option value="Vertical Top-Header Showcase">Vertical Top-Header Showcase</option>
+                <option value="Widescreen Left-Copy / Right-Product">Widescreen Left-Copy / Right-Product</option>
+                <option value="Editorial Centerpiece">Editorial Centerpiece</option>
+                <option value="Bold Split Grid">Bold Split Grid</option>
+                <option value="Minimalist Floating Hero">Minimalist Floating Hero</option>
+              </select>
+            </div>
+            <div class="bg-ui-input border border-ui-border rounded-xl p-3 flex items-center justify-between gap-3">
+              <div>
+                <div class="text-xs font-semibold text-ui-text">Vertical Side Hairline &amp; Icon</div>
+                <div class="text-[10px] text-ui-muted">Ideal for 9:16 &amp; 4:5 vertical banners</div>
+              </div>
+              <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                <input id="inp-showSideLabel" type="checkbox" onchange="updateField('showSideLabel', this.checked)" class="sr-only peer" />
+                <div class="w-9 h-5 bg-ui-borderStrong rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-ui-accent"></div>
+              </label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION C: BRAND IDENTITY & TYPOGRAPHY -->
+      <section class="bg-ui-panel border border-ui-border rounded-2xl overflow-hidden panel-shadow">
+        <button type="button" onclick="toggleAccordion('sec-c')" class="w-full px-5 py-4 flex items-center justify-between text-left hover:bg-ui-elevated/50">
+          <div class="flex items-center gap-3">
+            <span class="w-6 h-6 rounded-lg bg-ui-accentSoft text-ui-accent text-xs font-bold flex items-center justify-center">C</span>
+            <div>
+              <h2 class="text-sm font-semibold text-ui-text">Brand Identity &amp; Typography</h2>
+              <p class="text-[11px] text-ui-muted">Brand header, emblem description, giant display headlines, side label, and CTA</p>
+            </div>
+          </div>
+          <svg id="icon-sec-c" class="w-4 h-4 text-ui-muted transition-transform rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+        </button>
+
+        <div id="sec-c" class="px-5 pb-5 pt-3 border-t border-ui-border space-y-3.5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label class="block text-xs font-medium text-ui-sub mb-1.5">Brand Name</label>
+              <input id="inp-brandName" type="text" oninput="updateField('brandName', this.value)" class="w-full bg-ui-input border border-ui-border rounded-xl px-3.5 py-2.5 text-xs text-ui-text focus:outline-none focus:border-ui-accent" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-ui-sub mb-1.5">Sub-brand / Category Line</label>
+              <input id="inp-brandSub" type="text" oninput="updateField('brandSub', this.value)" class="w-full bg-ui-input border border-ui-border rounded-xl px-3.5 py-2.5 text-xs text-ui-text focus:outline-none focus:border-ui-accent" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-ui-sub mb-1.5">Logo / Emblem Visual Description</label>
+            <input id="inp-logoDesc" type="text" oninput="updateField('logoDesc', this.value)" class="w-full bg-ui-input border border-ui-border rounded-xl px-3.5 py-2.5 text-xs text-ui-text focus:outline-none focus:border-ui-accent" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label class="block text-xs font-medium text-ui-sub mb-1.5">Giant Headline Line 1</label>
+              <input id="inp-headline1" type="text" oninput="updateField('headline1', this.value)" class="w-full bg-ui-input border border-ui-border rounded-xl px-3.5 py-2.5 text-xs text-ui-text focus:outline-none focus:border-ui-accent" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-ui-sub mb-1.5">Giant Headline Line 2</label>
+              <input id="inp-headline2" type="text" oninput="updateField('headline2', this.value)" class="w-full bg-ui-input border border-ui-border rounded-xl px-3.5 py-2.5 text-xs text-ui-text focus:outline-none focus:border-ui-accent" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label class="block text-xs font-medium text-ui-sub mb-1.5">Display Font Style</label>
+              <select id="inp-fontStyle" onchange="updateField('fontStyle', this.value)" class="w-full bg-ui-input border border-ui-border rounded-xl px-3.5 py-2.5 text-xs text-ui-text focus:outline-none focus:border-ui-accent">
+                <option value="Giant Bold Condensed Uppercase">Giant Bold Condensed Uppercase (Oswald)</option>
+                <option value="Editorial High-Contrast Serif">Editorial High-Contrast Serif (Playfair)</option>
+                <option value="Clean Modern Geometric Sans">Clean Modern Geometric Sans (Inter)</option>
+                <option value="Monospace Technical Display">Monospace Technical Display (JetBrains)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-ui-sub mb-1.5">Subline / Tagline</label>
+              <input id="inp-subline" type="text" oninput="updateField('subline', this.value)" class="w-full bg-ui-input border border-ui-border rounded-xl px-3.5 py-2.5 text-xs text-ui-text focus:outline-none focus:border-ui-accent" />
+            </div>
+          </div>
+
+          <div id="side-label-fields" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label class="block text-xs font-medium text-ui-sub mb-1.5">Vertical Side Label</label>
+              <input id="inp-sideLabel" type="text" oninput="updateField('sideLabel', this.value)" class="w-full bg-ui-input border border-ui-border rounded-xl px-3.5 py-2.5 text-xs text-ui-text focus:outline-none focus:border-ui-accent" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-ui-sub mb-1.5">Tiny Category Icon Description</label>
+              <input id="inp-sideIcon" type="text" oninput="updateField('sideIcon', this.value)" class="w-full bg-ui-input border border-ui-border rounded-xl px-3.5 py-2.5 text-xs text-ui-text focus:outline-none focus:border-ui-accent" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-ui-sub mb-1.5">Bottom CTA Line</label>
+            <input id="inp-bottomCta" type="text" oninput="updateField('bottomCta', this.value)" class="w-full bg-ui-input border border-ui-border rounded-xl px-3.5 py-2.5 text-xs text-ui-text focus:outline-none focus:border-ui-accent" />
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION D: BACKDROP, COLOR PALETTE & SURFACE -->
+      <section class="bg-ui-panel border border-ui-border rounded-2xl overflow-hidden panel-shadow">
+        <button type="button" onclick="toggleAccordion('sec-d')" class="w-full px-5 py-4 flex items-center justify-between text-left hover:bg-ui-elevated/50">
+          <div class="flex items-center gap-3">
+            <span class="w-6 h-6 rounded-lg bg-ui-accentSoft text-ui-accent text-xs font-bold flex items-center justify-center">D</span>
+            <div>
+              <h2 class="text-sm font-semibold text-ui-text">Backdrop, Color Palette &amp; Surface</h2>
+              <p class="text-[11px] text-ui-muted">Studio backdrop material, 3-color palette, floor finish, and strict #HEX guardrail</p>
+            </div>
+          </div>
+          <svg id="icon-sec-d" class="w-4 h-4 text-ui-muted transition-transform rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+        </button>
+
+        <div id="sec-d" class="px-5 pb-5 pt-3 border-t border-ui-border space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label class="block text-xs font-medium text-ui-sub mb-1.5">Backdrop Style</label>
+              <select id="inp-backdropStyle" onchange="updateField('backdropStyle', this.value)" class="w-full bg-ui-input border border-ui-border rounded-xl px-3.5 py-2.5 text-xs text-ui-text focus:outline-none focus:border-ui-accent">
+                <option value="Seamless Studio Gradient">Seamless Studio Gradient</option>
+                <option value="Solid Matte">Solid Matte</option>
+                <option value="Textured Plaster/Stone">Textured Plaster / Stone</option>
+                <option value="Architectural Pedestal">Architectural Pedestal</option>
+                <option value="Dark Reflective Glass">Dark Reflective Glass</option>
+                <option value="Lifestyle Interior">Lifestyle Interior</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-ui-sub mb-1.5">Studio Floor / Surface Finish</label>
+              <select id="inp-surfaceFinish" onchange="updateField('surfaceFinish', this.value)" class="w-full bg-ui-input border border-ui-border rounded-xl px-3.5 py-2.5 text-xs text-ui-text focus:outline-none focus:border-ui-accent">
+                <option value="Seamless Matte Studio Floor">Seamless Matte Studio Floor</option>
+                <option value="Honed Travertine Stone">Honed Travertine Stone</option>
+                <option value="Dark Reflective Obsidian Glass">Dark Reflective Obsidian Glass</option>
+                <option value="Warm Natural Walnut Wood">Warm Natural Walnut Wood</option>
+                <option value="Brushed Architectural Concrete">Brushed Architectural Concrete</option>
+                <option value="Plush Matte Velvet Plinth">Plush Matte Velvet Plinth</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="bg-ui-input border border-ui-border rounded-xl p-3">
+              <label class="block text-[11px] text-ui-muted mb-1.5">Backdrop Color 1</label>
+              <div class="flex items-center gap-2">
+                <input id="pick-bgStart" type="color" oninput="syncColor('bgStart', this.value)" class="w-8 h-8 shrink-0" />
+                <input id="hex-bgStart" type="text" oninput="syncHex('bgStart', this.value)" maxlength="7" class="w-full bg-transparent text-xs font-mono text-ui-text uppercase focus:outline-none" />
+              </div>
+              <p id="name-bgStart" class="text-[10px] text-ui-muted mt-1 truncate"></p>
+            </div>
+
+            <div class="bg-ui-input border border-ui-border rounded-xl p-3">
+              <label class="block text-[11px] text-ui-muted mb-1.5">Backdrop Color 2</label>
+              <div class="flex items-center gap-2">
+                <input id="pick-bgEnd" type="color" oninput="syncColor('bgEnd', this.value)" class="w-8 h-8 shrink-0" />
+                <input id="hex-bgEnd" type="text" oninput="syncHex('bgEnd', this.value)" maxlength="7" class="w-full bg-transparent text-xs font-mono text-ui-text uppercase focus:outline-none" />
+              </div>
+              <p id="name-bgEnd" class="text-[10px] text-ui-muted mt-1 truncate"></p>
+            </div>
+
+            <div class="bg-ui-input border border-ui-border rounded-xl p-3">
+              <label class="block text-[11px] text-ui-muted mb-1.5">Typography / Accent Color</label>
+              <div class="flex items-center gap-2">
+                <input id="pick-textColor" type="color" oninput="syncColor('textColor', this.value)" class="w-8 h-8 shrink-0" />
+                <input id="hex-textColor" type="text" oninput="syncHex('textColor', this.value)" maxlength="7" class="w-full bg-transparent text-xs font-mono text-ui-text uppercase focus:outline-none" />
+              </div>
+              <p id="name-textColor" class="text-[10px] text-ui-muted mt-1 truncate"></p>
+            </div>
+          </div>
+
+          <div class="bg-ui-input border border-ui-border rounded-xl p-3.5 flex items-start justify-between gap-4">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-semibold text-ui-text">Strict #HEX Guardrail: Do not render hex codes as text</span>
+                <span id="badge-video-hex" class="hidden text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-400 font-semibold">Auto-Natural in Video Mode</span>
+              </div>
+              <p class="text-[11px] text-ui-muted mt-0.5">Includes exact #HEX codes for Image Ads with non-rendering guardrail; automatically uses rich color names in Video Mode.</p>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer shrink-0 mt-0.5">
+              <input id="inp-includeHex" type="checkbox" onchange="updateField('includeHex', this.checked)" class="sr-only peer" />
+              <div class="w-10 h-5 bg-ui-borderStrong rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-ui-accent"></div>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION E: PRODUCT SHOWCASE & CLEANLINESS GUARDRAILS -->
+      <section class="bg-ui-panel border border-ui-border rounded-2xl overflow-hidden panel-shadow">
+        <button type="button" onclick="toggleAccordion('sec-e')" class="w-full px-5 py-4 flex items-center justify-between text-left hover:bg-ui-elevated/50">
+          <div class="flex items-center gap-3">
+            <span class="w-6 h-6 rounded-lg bg-ui-accentSoft text-ui-accent text-xs font-bold flex items-center justify-center">E</span>
+            <div>
+              <h2 class="text-sm font-semibold text-ui-text">Product Showcase &amp; Cleanliness Guardrails</h2>
+              <p class="text-[11px] text-ui-muted">Hero product staging, quick-fill chips, and commercial cleanliness rules</p>
+            </div>
+          </div>
+          <svg id="icon-sec-e" class="w-4 h-4 text-ui-muted transition-transform rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+        </button>
+
+        <div id="sec-e" class="px-5 pb-5 pt-3 border-t border-ui-border space-y-4">
+          <div>
+            <label class="block text-xs font-medium text-ui-sub mb-2">Quick-Fill Product Chips</label>
+            <div id="quick-product-chips" class="flex flex-wrap gap-1.5"></div>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-ui-sub mb-1.5">Hero Product Description</label>
+            <textarea id="inp-productDesc" rows="3" oninput="updateField('productDesc', this.value)" class="w-full bg-ui-input border border-ui-border rounded-xl px-3.5 py-2.5 text-xs text-ui-text focus:outline-none focus:border-ui-accent leading-relaxed"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-ui-sub mb-2">Commercial Guardrails</label>
+            <div id="guardrails-chips" class="flex flex-wrap gap-2"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION F: CAMERA, LIGHTING & ART DIRECTION MASTERY -->
+      <section class="bg-ui-panel border border-ui-border rounded-2xl overflow-hidden panel-shadow">
+        <button type="button" onclick="toggleAccordion('sec-f')" class="w-full px-5 py-4 flex items-center justify-between text-left hover:bg-ui-elevated/50">
+          <div class="flex items-center gap-3">
+            <span class="w-6 h-6 rounded-lg bg-ui-accentSoft text-ui-accent text-xs font-bold flex items-center justify-center">F</span>
+            <div>
+              <h2 class="text-sm font-semibold text-ui-text">Camera, Lighting &amp; Art Direction Mastery</h2>
+              <p class="text-[11px] text-ui-muted">Camera angle, focal length, lighting rig, shadow quality, and studio finish boosters</p>
+            </div>
+          </div>
+          <svg id="icon-sec-f" class="w-4 h-4 text-ui-muted transition-transform rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+        </button>
+
+        <div id="sec-f" class="px-5 pb-5 pt-3 border-t border-ui-border grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-medium text-ui-sub mb-1.5">Camera Angle</label>
+            <select id="inp-cameraAngle" onchange="updateField('cameraAngle', this.value)" class="w-full bg-ui-input border border-ui-border rounded-xl px-3 py-2.5 text-xs text-ui-text focus:outline-none focus:border-ui-accent">
+              <option value="Eye-level commercial hero">Eye-level commercial hero</option>
+              <option value="Slight low-angle monumental">Slight low-angle monumental</option>
+              <option value="45° three-quarter studio">45° three-quarter studio</option>
+              <option value="Macro close-up detail">Macro close-up detail</option>
+              <option value="Overhead architectural flat-lay">Overhead architectural flat-lay</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-ui-sub mb-1.5">Lens Focal Length</label>
+            <select id="inp-lens" onchange="updateField('lens', this.value)" class="w-full bg-ui-input border border-ui-border rounded-xl px-3 py-2.5 text-xs text-ui-text focus:outline-none focus:border-ui-accent">
+              <option value="85mm f/2.8 commercial prime">85mm f/2.8 commercial prime</option>
+              <option value="50mm f/1.8 natural studio">50mm f/1.8 natural studio</option>
+              <option value="100mm macro product lens">100mm macro product lens</option>
+              <option value="35mm architectural wide">35mm architectural wide</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-ui-sub mb-1.5">Lighting Rig</label>
+            <select id="inp-lighting" onchange="updateField('lighting', this.value)" class="w-full bg-ui-input border border-ui-border rounded-xl px-3 py-2.5 text-xs text-ui-text focus:outline-none focus:border-ui-accent">
+              <option value="Soft directional studio key & fill">Soft directional studio key &amp; fill</option>
+              <option value="Dramatic rim & sculptural key light">Dramatic rim &amp; sculptural key light</option>
+              <option value="Warm golden hour window glow">Warm golden hour window glow</option>
+              <option value="High-key crisp luxury softbox">High-key crisp luxury softbox</option>
+              <option value="Moody editorial chiaroscuro">Moody editorial chiaroscuro</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-ui-sub mb-1.5">Shadow Quality</label>
+            <select id="inp-shadowQuality" onchange="updateField('shadowQuality', this.value)" class="w-full bg-ui-input border border-ui-border rounded-xl px-3 py-2.5 text-xs text-ui-text focus:outline-none focus:border-ui-accent">
+              <option value="Realistic soft cast shadows on the floor">Realistic soft cast shadows on the floor</option>
+              <option value="Crisp grounded contact shadows">Crisp grounded contact shadows</option>
+              <option value="Subtle glossy mirror reflection">Subtle glossy mirror reflection</option>
+              <option value="Floating studio drop shadow">Floating studio drop shadow</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-medium text-ui-sub mb-1.5">Finish &amp; Quality Booster</label>
+            <select id="inp-qualityBooster" onchange="updateField('qualityBooster', this.value)" class="w-full bg-ui-input border border-ui-border rounded-xl px-3 py-2.5 text-xs text-ui-text focus:outline-none focus:border-ui-accent">
+              <option value="8K commercial studio photography, crisp micro-textures, color-accurate specular highlights">8K commercial studio photography, crisp micro-textures, color-accurate specular highlights</option>
+              <option value="Tactile material realism, luxury editorial retouching, ultra-clean surfaces">Tactile material realism, luxury editorial retouching, ultra-clean surfaces</option>
+              <option value="Architectural digest precision, razor-sharp focus, balanced dynamic range">Architectural digest precision, razor-sharp focus, balanced dynamic range</option>
+              <option value="Glossy flagship campaign finish, luminous reflections, zero noise">Glossy flagship campaign finish, luminous reflections, zero noise</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION G: VIDEO CHOREOGRAPHY (DYNAMICALLY VISIBLE IN VIDEO AD MODE) -->
+      <section id="section-video" class="hidden bg-ui-panel border-2 border-ui-accent rounded-2xl overflow-hidden panel-shadow">
+        <button type="button" onclick="toggleAccordion('sec-g')" class="w-full px-5 py-4 flex items-center justify-between text-left hover:bg-ui-elevated/50">
+          <div class="flex items-center gap-3">
+            <span class="w-6 h-6 rounded-lg bg-ui-accent text-ui-accentFg text-xs font-bold flex items-center justify-center">G</span>
+            <div>
+              <h2 class="text-sm font-semibold text-ui-text">Video Choreography &amp; Motion Direction</h2>
+              <p class="text-[11px] text-ui-muted">Duration, camera movement, ambient FX, pacing, and sound design for Veo / Runway / Sora</p>
+            </div>
+          </div>
+          <svg id="icon-sec-g" class="w-4 h-4 text-ui-muted transition-transform rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+        </button>
+
+        <div id="sec-g" class="px-5 pb-5 pt-3 border-t border-ui-border grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-medium text-ui-sub mb-1.5">Duration</label>
+            <select id="inp-videoDuration" onchange="updateField('videoDuration', this.value)" class="w-full bg-ui-input border border-ui-border rounded-xl px-3.5 py-2.5 text-xs text-ui-text focus:outline-none focus:border-ui-accent">
+              <option value="4s">4s Punchy Social Hook</option>
+              <option value="6s">6s Dynamic Product Reveal</option>
+              <option value="8s">8s Smooth Commercial Shot</option>
+              <option value="12s">12s Full Hero Showcase</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-ui-sub mb-1.5">Camera Movement</label>
+            <select id="inp-videoCamera" onchange="updateField('videoCamera', this.value)" class="w-full bg-ui-input border border-ui-border rounded-xl px-3.5 py-2.5 text-xs text-ui-text focus:outline-none focus:border-ui-accent">
+              <option value="Slow cinematic push-in dolly">Slow cinematic push-in dolly</option>
+              <option value="Smooth 30° orbital arc">Smooth 30° orbital arc</option>
+              <option value="Gentle vertical crane reveal">Gentle vertical crane reveal</option>
+              <option value="Subtle parallax lateral drift">Subtle parallax lateral drift</option>
+              <option value="Locked tripod studio hero">Locked tripod studio hero</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-ui-sub mb-1.5">Subject / Ambient Motion FX</label>
+            <select id="inp-videoMotion" onchange="updateField('videoMotion', this.value)" class="w-full bg-ui-input border border-ui-border rounded-xl px-3.5 py-2.5 text-xs text-ui-text focus:outline-none focus:border-ui-accent">
+              <option value="Soft sweeping studio light rays">Soft sweeping studio light rays</option>
+              <option value="Subtle floating ambient dust & bokeh">Subtle floating ambient dust &amp; bokeh</option>
+              <option value="Crisp slow-motion liquid splash">Crisp slow-motion liquid splash</option>
+              <option value="Wisps of warm aromatic smoke">Wisps of warm aromatic smoke</option>
+              <option value="Subtle screen and LED glow pulse">Subtle screen and LED glow pulse</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-ui-sub mb-1.5">Pacing</label>
+            <select id="inp-videoPacing" onchange="updateField('videoPacing', this.value)" class="w-full bg-ui-input border border-ui-border rounded-xl px-3.5 py-2.5 text-xs text-ui-text focus:outline-none focus:border-ui-accent">
+              <option value="Smooth luxury slow-motion">Smooth luxury slow-motion</option>
+              <option value="Steady editorial glide">Steady editorial glide</option>
+              <option value="Crisp rhythmic commercial cut">Crisp rhythmic commercial cut</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-medium text-ui-sub mb-1.5">Audio / Sound Design Mood</label>
+            <select id="inp-videoAudio" onchange="updateField('videoAudio', this.value)" class="w-full bg-ui-input border border-ui-border rounded-xl px-3.5 py-2.5 text-xs text-ui-text focus:outline-none focus:border-ui-accent">
+              <option value="Warm cinematic ambient swell with soft chime">Warm cinematic ambient swell with soft chime</option>
+              <option value="Crisp modern whoosh & tactile click SFX">Crisp modern whoosh &amp; tactile click SFX</option>
+              <option value="Upbeat minimal retail groove">Upbeat minimal retail groove</option>
+              <option value="Silent clean visual (no audio)">Silent clean visual (no audio)</option>
+            </select>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- RIGHT COLUMN (5 cols, STICKY): LIVE WIREFRAME + MASTERY SCORE + PROMPT CONSOLE -->
+    <div class="lg:col-span-5 lg:sticky lg:top-[76px] space-y-4">
+
+      <!-- LIVE VISUAL COMPOSITION WIREFRAME -->
+      <div class="bg-ui-panel border border-ui-border rounded-2xl p-4 panel-shadow">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-ui-sub">Live Studio Wireframe</h3>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="preview-video-badge" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full bg-ui-accentSoft text-ui-accent">VIDEO</span>
+            <span id="preview-ar-badge" class="text-[11px] font-mono font-semibold px-2 py-0.5 rounded-md bg-ui-input border border-ui-border text-ui-text">9:16</span>
+          </div>
+        </div>
+
+        <div class="studio-grid-bg bg-ui-input rounded-xl border border-ui-border p-4 flex items-center justify-center min-h-[240px] max-h-[360px] overflow-hidden">
+          <div id="wireframe-canvas" class="relative rounded-lg shadow-2xl overflow-hidden flex flex-col justify-between select-none" style="aspect-ratio: 9/16; height: 325px;">
+            <div class="absolute inset-0 pointer-events-none" style="background: radial-gradient(circle at 28% 18%, rgba(255,255,255,0.16), transparent 60%), linear-gradient(to top, rgba(0,0,0,0.32), transparent 40%);"></div>
+
+            <!-- Left Vertical Hairline & Side Label -->
+            <div id="wf-side-wrap" class="absolute left-2.5 top-3 bottom-3 flex flex-col items-center justify-between pointer-events-none z-20 opacity-85">
+              <div class="w-[1px] flex-1 bg-current opacity-50"></div>
+              <span id="wf-side-text" class="writing-vertical text-[7px] tracking-[0.22em] font-semibold uppercase py-2">COOLING &amp; APPLIANCES</span>
+              <div class="w-2 h-2 rounded-full border border-current opacity-70 mb-1"></div>
+              <div class="w-[1px] h-5 bg-current opacity-50"></div>
+            </div>
+
+            <div class="relative z-10 w-full h-full p-4 flex flex-col justify-between">
+              <div id="wf-brand-block" class="text-center">
+                <div id="wf-logo-icon" class="w-6 h-6 mx-auto mb-1 rounded-md border border-current/60 flex items-center justify-center text-[8px] font-bold">SE</div>
+                <div id="wf-brand-name" class="text-[9px] font-bold tracking-[0.14em] uppercase leading-tight">SHIVAM ELECTRONICS</div>
+                <div id="wf-brand-sub" class="text-[6.5px] tracking-[0.2em] uppercase opacity-80">APPLIANCES &amp; FURNITURE</div>
+              </div>
+
+              <div id="wf-stage" class="relative flex-1 flex flex-col items-center justify-center my-1">
+                <div id="wf-headline-block" class="text-center leading-[0.9] tracking-tight uppercase z-10">
+                  <div id="wf-h1" class="text-3xl font-bold">COOLING</div>
+                  <div id="wf-h2" class="text-3xl font-bold">MADE EASY</div>
+                  <div id="wf-subline" class="text-[7px] tracking-[0.18em] uppercase mt-1.5 opacity-85 hidden"></div>
+                </div>
+
+                <div id="wf-product-zone" class="relative z-20 -mt-3 flex flex-col items-center">
+                  <div class="w-28 h-16 rounded-xl bg-black/35 backdrop-blur-sm border border-white/25 shadow-2xl flex flex-col items-center justify-center px-2 text-center">
+                    <svg class="w-5 h-5 text-white/80 mb-0.5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+                    <span class="text-[7px] uppercase tracking-widest text-white/85 font-semibold">Hero Product</span>
+                  </div>
+                  <div class="w-24 h-2 bg-black/40 rounded-full blur-[3px] mt-1"></div>
+                </div>
+              </div>
+
+              <div id="wf-bottom-cta" class="text-center text-[7px] tracking-[0.22em] uppercase font-semibold opacity-90">
+                VISIT SHIVAM ELECTRONICS
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PROMPT MASTERY SCORE & 3-FORMAT OUTPUT CONSOLE -->
+      <div class="bg-ui-panel border border-ui-border rounded-2xl p-4 space-y-3.5 panel-shadow">
+        <div>
+          <div class="flex items-center justify-between text-xs mb-1.5">
+            <span class="font-semibold text-ui-text">Prompt Mastery Score</span>
+            <span id="mastery-score-text" class="font-mono font-bold text-emerald-500">100%</span>
+          </div>
+          <div class="w-full h-1.5 bg-ui-input rounded-full overflow-hidden">
+            <div id="mastery-bar" class="h-full bg-ui-accent transition-all duration-300" style="width: 100%"></div>
+          </div>
+          <div id="mastery-tags" class="flex flex-wrap gap-1.5 mt-2"></div>
+        </div>
+
+        <div class="flex items-center gap-1 bg-ui-input p-1 rounded-xl border border-ui-border">
+          <button id="tab-master" onclick="setOutputTab('master')" class="flex-1 py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-ui-panel text-ui-text shadow-sm">Master Director</button>
+          <button id="tab-structured" onclick="setOutputTab('structured')" class="flex-1 py-1.5 px-2 rounded-lg text-[11px] font-semibold text-ui-muted hover:text-ui-text">Structured Blueprint</button>
+          <button id="tab-mj" onclick="setOutputTab('mj')" class="flex-1 py-1.5 px-2 rounded-lg text-[11px] font-semibold text-ui-muted hover:text-ui-text">Midjourney / Compact</button>
+        </div>
+
+        <div class="relative">
+          <textarea id="prompt-output" readonly rows="10" class="w-full bg-ui-input border border-ui-border rounded-xl p-3.5 text-xs text-ui-text font-mono leading-relaxed focus:outline-none resize-y"></textarea>
+          <div id="char-count" class="absolute bottom-2.5 right-3 text-[10px] font-mono text-ui-muted bg-ui-input/95 px-1.5 py-0.5 rounded">0 chars</div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <button onclick="copyPrompt()" class="col-span-2 py-2.5 px-4 rounded-xl bg-ui-accent hover:bg-ui-accentHover text-ui-accentFg text-xs font-semibold flex items-center justify-center gap-1.5 shadow-sm">
+            <svg id="icon-copy-default" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+            <svg id="icon-copy-check" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+            <span id="copy-btn-label">Copy Prompt</span>
+          </button>
+          <button onclick="downloadPrompt()" class="py-2.5 px-3 rounded-xl bg-ui-input hover:bg-ui-elevated border border-ui-border text-ui-text text-xs font-medium flex items-center justify-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+            .TXT
+          </button>
+          <button onclick="saveToHistory()" class="py-2.5 px-3 rounded-xl bg-ui-input hover:bg-ui-elevated border border-ui-border text-ui-text text-xs font-medium flex items-center justify-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+            Save
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- =========================================================================
+       28-TEMPLATE COMMERCIAL AD GALLERY MODAL
+       ========================================================================= -->
+  <div id="modal-templates" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+    <div class="bg-ui-panel border border-ui-borderStrong rounded-2xl max-w-6xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <!-- Modal Header -->
+      <div class="px-5 py-4 border-b border-ui-border flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 class="text-base font-bold text-ui-text">Commercial Ad Template Gallery (28 Ready-to-Use)</h3>
+          <p class="text-xs text-ui-muted">Click any template to load its full studio configuration, palette, optics, and copy</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="fullRandomCombo(); closeModal('modal-templates');" class="px-3 py-1.5 rounded-xl bg-ui-accent hover:bg-ui-accentHover text-ui-accentFg text-xs font-semibold flex items-center gap-1.5">
+            Random Combo
+          </button>
+          <button onclick="closeModal('modal-templates')" class="p-1.5 rounded-lg text-ui-muted hover:text-ui-text hover:bg-ui-elevated text-xl leading-none">&times;</button>
+        </div>
+      </div>
+
+      <!-- Search + 7 Category Filter Tabs -->
+      <div class="px-5 py-3 border-b border-ui-border bg-ui-input/60 space-y-3">
+        <input id="template-search" type="text" oninput="renderTemplateGallery()" placeholder="Search templates by product, brand, style, or ratio (e.g., Mandir, Jewelry, 16:9, Video)..." class="w-full bg-ui-panel border border-ui-border rounded-xl px-3.5 py-2 text-xs text-ui-text focus:outline-none focus:border-ui-accent" />
+        <div id="template-category-tabs" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <!-- 28 Template Cards Grid -->
+      <div id="template-gallery-grid" class="p-5 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 flex-1"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       SLIDE-OVER PROMPT HISTORY DRAWER (WITH SEARCH)
+       ========================================================================= -->
+  <div id="history-drawer-backdrop" onclick="closeHistoryDrawer()" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm"></div>
+  <aside id="history-drawer" class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-ui-panel border-l border-ui-border shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
+    <div class="px-5 py-4 border-b border-ui-border flex items-center justify-between">
+      <div>
+        <h3 class="text-sm font-bold text-ui-text">Prompt History</h3>
+        <p class="text-[11px] text-ui-muted">Saved locally in your browser</p>
+      </div>
+      <button onclick="closeHistoryDrawer()" class="p-1.5 rounded-lg text-ui-muted hover:text-ui-text hover:bg-ui-elevated text-lg leading-none">&times;</button>
+    </div>
+    <div class="p-3 border-b border-ui-border">
+      <input id="history-search" type="text" oninput="renderHistoryList()" placeholder="Search saved prompts..." class="w-full bg-ui-input border border-ui-border rounded-xl px-3 py-2 text-xs text-ui-text focus:outline-none focus:border-ui-accent" />
+    </div>
+    <div id="history-list" class="p-4 overflow-y-auto space-y-3 flex-1"></div>
+  </aside>
+
+  <!-- =========================================================================
+       MODALS: SAVE CUSTOM BRAND & JSON EXPORT/IMPORT
+       ========================================================================= -->
+  <div id="modal-save-brand" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-ui-panel border border-ui-border rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold text-ui-text">Save Custom Brand Preset</h3>
+        <button onclick="closeModal('modal-save-brand')" class="text-ui-muted hover:text-ui-text text-lg leading-none">&times;</button>
+      </div>
+      <input id="inp-custom-brand-name" type="text" placeholder="e.g., My Boutique (Gold & Ivory)" class="w-full bg-ui-input border border-ui-border rounded-xl px-3.5 py-2.5 text-xs text-ui-text focus:outline-none focus:border-ui-accent" />
+      <div class="flex justify-end gap-2">
+        <button onclick="closeModal('modal-save-brand')" class="px-4 py-2 rounded-xl bg-ui-input border border-ui-border text-xs text-ui-sub">Cancel</button>
+        <button onclick="saveCustomBrand()" class="px-4 py-2 rounded-xl bg-ui-accent hover:bg-ui-accentHover text-xs font-semibold text-ui-accentFg">Save Brand</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-json" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-ui-panel border border-ui-border rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold text-ui-text">Export / Import Brand JSON</h3>
+        <button onclick="closeModal('modal-json')" class="text-ui-muted hover:text-ui-text text-lg leading-none">&times;</button>
+      </div>
+      <textarea id="json-textarea" rows="10" class="w-full bg-ui-input border border-ui-border rounded-xl p-3 text-[11px] font-mono text-ui-text focus:outline-none focus:border-ui-accent"></textarea>
+      <div class="flex flex-wrap justify-between gap-2">
+        <button onclick="copyJson()" class="px-3.5 py-2 rounded-xl bg-ui-input border border-ui-border text-xs text-ui-text hover:bg-ui-elevated">Copy JSON</button>
+        <div class="flex gap-2">
+          <button onclick="closeModal('modal-json')" class="px-3.5 py-2 rounded-xl bg-ui-input border border-ui-border text-xs text-ui-sub">Close</button>
+          <button onclick="importJson()" class="px-4 py-2 rounded-xl bg-ui-accent hover:bg-ui-accentHover text-xs font-semibold text-ui-accentFg">Import JSON</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 translate-y-20 opacity-0 transition-all duration-300 pointer-events-none bg-ui-panel border border-ui-accent text-ui-text px-4 py-2.5 rounded-xl shadow-2xl text-xs font-medium flex items-center gap-2">
+    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+    <span id="toast-msg">Done!</span>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. 6 HANDCRAFTED PROJECT UI THEMES
+       ========================================================================= */
+    const UI_THEMES = {
+      obsidian: {
+        name: "Obsidian Studio", short: "Obsidian", isLight: false,
+        vars: { "--bg-app":"#0b0c10","--bg-panel":"#14161e","--bg-elevated":"#1c202c","--bg-input":"#0f1118","--border-subtle":"#252a38","--border-strong":"#374056","--text-primary":"#f8fafc","--text-secondary":"#cbd5e1","--text-muted":"#8b95a9","--accent":"#f97316","--accent-hover":"#fb923c","--accent-soft":"rgba(249,115,22,0.15)","--accent-fg":"#ffffff","--grid-dot":"rgba(255,255,255,0.07)","--shadow-card":"0 8px 24px -8px rgba(0,0,0,0.45)" }
+      },
+      ivory: {
+        name: "Ivory Editorial", short: "Ivory", isLight: true,
+        vars: { "--bg-app":"#f8f7f4","--bg-panel":"#ffffff","--bg-elevated":"#f2efe9","--bg-input":"#faf9f7","--border-subtle":"#e5e2db","--border-strong":"#cfc9be","--text-primary":"#18181b","--text-secondary":"#3f3f46","--text-muted":"#71717a","--accent":"#c2410c","--accent-hover":"#9a3412","--accent-soft":"rgba(194,65,12,0.10)","--accent-fg":"#ffffff","--grid-dot":"rgba(24,24,27,0.09)","--shadow-card":"0 6px 20px -6px rgba(24,24,27,0.07)" }
+      },
+      terracotta: {
+        name: "Terracotta Atelier", short: "Terracotta", isLight: false,
+        vars: { "--bg-app":"#180c08","--bg-panel":"#24130d","--bg-elevated":"#311a12","--bg-input":"#1d0f0a","--border-subtle":"#3f2218","--border-strong":"#5b3224","--text-primary":"#f6e4c8","--text-secondary":"#e4ccb0","--text-muted":"#b49178","--accent":"#c84312","--accent-hover":"#e0531f","--accent-soft":"rgba(200,67,18,0.22)","--accent-fg":"#f6e4c8","--grid-dot":"rgba(246,228,200,0.09)","--shadow-card":"0 8px 24px -8px rgba(0,0,0,0.55)" }
+      },
+      cobalt: {
+        name: "Midnight Cobalt", short: "Cobalt", isLight: false,
+        vars: { "--bg-app":"#090e1a","--bg-panel":"#11192e","--bg-elevated":"#182340","--bg-input":"#0c1324","--border-subtle":"#1f2e52","--border-strong":"#304475","--text-primary":"#f1f5f9","--text-secondary":"#cbd5e1","--text-muted":"#8295b8","--accent":"#06b6d4","--accent-hover":"#22d3ee","--accent-soft":"rgba(6,182,212,0.16)","--accent-fg":"#082f49","--grid-dot":"rgba(6,182,212,0.12)","--shadow-card":"0 8px 24px -8px rgba(0,0,0,0.5)" }
+      },
+      emerald: {
+        name: "Emerald Boutique", short: "Emerald", isLight: false,
+        vars: { "--bg-app":"#071411","--bg-panel":"#0d211c","--bg-elevated":"#132e27","--bg-input":"#0a1a16","--border-subtle":"#1b3a32","--border-strong":"#295449","--text-primary":"#f5f3ec","--text-secondary":"#d1ddd8","--text-muted":"#88a59c","--accent":"#d4af37","--accent-hover":"#e5c354","--accent-soft":"rgba(212,175,55,0.16)","--accent-fg":"#111a17","--grid-dot":"rgba(212,175,55,0.11)","--shadow-card":"0 8px 24px -8px rgba(0,0,0,0.5)" }
+      },
+      daylight: {
+        name: "Soft Daylight", short: "Daylight", isLight: true,
+        vars: { "--bg-app":"#f1f5f9","--bg-panel":"#ffffff","--bg-elevated":"#f8fafc","--bg-input":"#f8fafc","--border-subtle":"#e2e8f0","--border-strong":"#cbd5e1","--text-primary":"#0f172a","--text-secondary":"#334155","--text-muted":"#64748b","--accent":"#2563eb","--accent-hover":"#1d4ed8","--accent-soft":"rgba(37,99,235,0.10)","--accent-fg":"#ffffff","--grid-dot":"rgba(15,23,42,0.08)","--shadow-card":"0 6px 20px -6px rgba(15,23,42,0.08)" }
+      }
+    };
+
+    let currentUiTheme = "obsidian";
+    let customUiAccent = null;
+
+    function applyUiTheme(themeKey, accentOverride = null) {
+      const theme = UI_THEMES[themeKey] || UI_THEMES.obsidian;
+      currentUiTheme = themeKey;
+      const root = document.documentElement;
+      Object.entries(theme.vars).forEach(([k, v]) => root.style.setProperty(k, v));
+      root.style.colorScheme = theme.isLight ? "light" : "dark";
+
+      if (accentOverride && /^#[0-9A-Fa-f]{6}$/.test(accentOverride)) {
+        customUiAccent = accentOverride;
+        root.style.setProperty("--accent", accentOverride);
+        root.style.setProperty("--accent-hover", accentOverride);
+        root.style.setProperty("--accent-soft", hexToRgba(accentOverride, theme.isLight ? 0.12 : 0.18));
+        root.style.setProperty("--accent-fg", getContrastYIQ(accentOverride));
+      } else {
+        customUiAccent = null;
+      }
+
+      document.getElementById("header-theme-label").textContent = theme.short;
+      document.getElementById("icon-sun").classList.toggle("hidden", !theme.isLight);
+      document.getElementById("icon-moon").classList.toggle("hidden", theme.isLight);
+      const activeAccent = customUiAccent || theme.vars["--accent"];
+      document.getElementById("pick-ui-accent").value = activeAccent;
+      document.getElementById("hex-ui-accent").value = activeAccent.toUpperCase();
+      renderUiThemeGrid();
+      try {
+        localStorage.setItem("adcraft_ui_theme", currentUiTheme);
+        if (customUiAccent) localStorage.setItem("adcraft_ui_custom_accent", customUiAccent);
+        else localStorage.removeItem("adcraft_ui_custom_accent");
+      } catch {}
+    }
+
+    function renderUiThemeGrid() {
+      document.getElementById("ui-theme-grid").innerHTML = Object.entries(UI_THEMES).map(([k, t]) => `
+        <button type="button" onclick="applyUiTheme('${k}', null)" class="p-2.5 rounded-xl border text-left transition flex items-center gap-2.5 ${currentUiTheme === k ? 'border-ui-accent bg-ui-accentSoft' : 'border-ui-border bg-ui-input hover:border-ui-borderStrong'}">
+          <span class="w-6 h-6 rounded-lg shrink-0 border border-black/20 flex items-center justify-center" style="background:${t.vars['--bg-app']}">
+            <span class="w-2.5 h-2.5 rounded-full" style="background:${t.vars['--accent']}"></span>
+          </span>
+          <div class="min-w-0">
+            <div class="text-[11px] font-semibold text-ui-text truncate">${t.name}</div>
+            <div class="text-[9px] text-ui-muted">${t.isLight ? 'Light' : 'Dark'}</div>
+          </div>
+        </button>
+      `).join("");
+    }
+
+    function toggleThemePopover() { document.getElementById("theme-popover").classList.toggle("hidden"); }
+    function toggleQuickLightDark() {
+      const isL = UI_THEMES[currentUiTheme].isLight;
+      applyUiTheme(isL ? "obsidian" : "ivory", null);
+      showToast(isL ? "Switched to Obsidian Studio (Dark)" : "Switched to Ivory Editorial (Light)");
+    }
+    function applyCustomUiAccent(hex) { applyUiTheme(currentUiTheme, hex); }
+    function applyCustomUiAccentHex(val) { if (/^#[0-9A-Fa-f]{6}$/.test(val)) applyUiTheme(currentUiTheme, val); }
+    function resetCustomUiAccent() { applyUiTheme(currentUiTheme, null); showToast("Reset UI accent"); }
+    function hexToRgba(hex, a) { return `rgba(${parseInt(hex.slice(1,3),16)},${parseInt(hex.slice(3,5),16)},${parseInt(hex.slice(5,7),16)},${a})`; }
+    function getContrastYIQ(hex) { return (((parseInt(hex.slice(1,3),16)*299)+(parseInt(hex.slice(3,5),16)*587)+(parseInt(hex.slice(5,7),16)*114))/1000) >= 150 ? "#111827" : "#ffffff"; }
+
+    document.addEventListener("click", (e) => {
+      const root = document.getElementById("theme-popover-root");
+      const pop = document.getElementById("theme-popover");
+      if (root && pop && !root.contains(e.target)) pop.classList.add("hidden");
+    });
+
+    /* =========================================================================
+       2. 28 PREDEFINED COMMERCIAL AD TEMPLATES (7 CATEGORIES)
+       ========================================================================= */
+    const DEFAULT_GUARDRAILS = [
+      "Full-bleed edge-to-edge",
+      "No borders/mockups/frame-within-frame",
+      "No plastic wrap or shop clutter",
+      "No extra floating text or watermarks"
+    ];
+
+    function makeTemplate(cfg) {
+      return {
+        mode: "image",
+        aspectRatio: "9:16",
+        layoutMode: cfg.aspectRatio === "16:9" ? "Widescreen Left-Copy / Right-Product" : "Vertical Top-Header Showcase",
+        showSideLabel: cfg.aspectRatio === "9:16",
+        fontStyle: "Giant Bold Condensed Uppercase",
+        backdropStyle: "Seamless Studio Gradient",
+        surfaceFinish: "Seamless Matte Studio Floor",
+        includeHex: cfg.mode !== "video",
+        guardrails: [...DEFAULT_GUARDRAILS],
+        cameraAngle: "Eye-level commercial hero",
+        lens: "85mm f/2.8 commercial prime",
+        lighting: "Soft directional studio key & fill",
+        shadowQuality: "Realistic soft cast shadows on the floor",
+        qualityBooster: "8K commercial studio photography, crisp micro-textures, color-accurate specular highlights",
+        videoDuration: "8s",
+        videoCamera: "Slow cinematic push-in dolly",
+        videoMotion: "Soft sweeping studio light rays",
+        videoPacing: "Smooth luxury slow-motion",
+        videoAudio: "Warm cinematic ambient swell with soft chime",
+        ...cfg
+      };
+    }
+
+    const TEMPLATES_28 = [
+      // --- ELECTRONICS & APPLIANCES (5) ---
+      makeTemplate({
+        id: "t1", category: "Electronics & Appliances", title: "Shivam Electronics — Split AC Summer Cooling",
+        desc: "Vertical burnt terracotta studio ad featuring a sleek white inverter split AC and remote.",
+        mode: "image", aspectRatio: "9:16", brandName: "SHIVAM ELECTRONICS", brandSub: "APPLIANCES & FURNITURE",
+        logoDesc: "flat 2D house emblem with \"SE\" monogram flanked by small botanical leaves",
+        headline1: "COOLING", headline2: "MADE EASY", subline: "EFFORTLESS SUMMER COMFORT",
+        sideLabel: "COOLING & APPLIANCES", sideIcon: "tiny minimal snowflake icon", bottomCta: "VISIT SHIVAM ELECTRONICS",
+        bgStart: "#9E2A0B", bgEnd: "#C84312", textColor: "#F6E4C8",
+        productDesc: "a sleek matte-white inverter split AC indoor unit with crisp louvers and its minimalist LCD remote control resting cleanly below"
+      }),
+      makeTemplate({
+        id: "t2", category: "Electronics & Appliances", title: "Shivam Electronics — Smart 4K LED TV Cinema",
+        desc: "9:16 terracotta studio showcase for bezel-less Smart 4K LED TVs and sleek remotes.",
+        mode: "image", aspectRatio: "9:16", brandName: "SHIVAM ELECTRONICS", brandSub: "APPLIANCES & FURNITURE",
+        logoDesc: "flat 2D house emblem with \"SE\" monogram flanked by small botanical leaves",
+        headline1: "CINEMA", headline2: "AT HOME", subline: "ULTRA HD SMART ENTERTAINMENT",
+        sideLabel: "LED TVS & ENTERTAINMENT", sideIcon: "tiny minimal television icon", bottomCta: "VISIT SHIVAM ELECTRONICS",
+        bgStart: "#9E2A0B", bgEnd: "#C84312", textColor: "#F6E4C8",
+        productDesc: "two sleek bezel-less 4K Smart LED TVs displaying vivid golden sunset mountain landscapes with two minimalist black remotes on the studio floor"
+      }),
+      makeTemplate({
+        id: "t3", category: "Electronics & Appliances", title: "Shivam Electronics — Handcrafted Wooden Mandir Hero",
+        desc: "16:9 widescreen hero with left-aligned copy and illuminated teak wooden mandir on the right.",
+        mode: "image", aspectRatio: "16:9", layoutMode: "Widescreen Left-Copy / Right-Product", showSideLabel: false,
+        brandName: "SHIVAM ELECTRONICS", brandSub: "APPLIANCES & FURNITURE",
+        logoDesc: "flat 2D house emblem with \"SE\" monogram flanked by small botanical leaves",
+        headline1: "SACRED", headline2: "SPACES", subline: "HANDCRAFTED HOME TEMPLES",
+        sideLabel: "HOME TEMPLES", sideIcon: "tiny minimal temple icon", bottomCta: "VISIT SHIVAM ELECTRONICS",
+        bgStart: "#9E2A0B", bgEnd: "#C84312", textColor: "#F6E4C8",
+        productDesc: "a handcrafted warm-teak wooden home mandir with open peacock-feather etched doors, glowing backlit devotional panel, brass handles, and lower storage drawers"
+      }),
+      makeTemplate({
+        id: "t4", category: "Electronics & Appliances", title: "Shivam Electronics — Fast Chargers & Audio Kit",
+        desc: "1:1 square terracotta studio flat-stage for wall adapters, power banks, braided cables, and earbuds.",
+        mode: "image", aspectRatio: "1:1", layoutMode: "Editorial Centerpiece", showSideLabel: false,
+        brandName: "SHIVAM ELECTRONICS", brandSub: "APPLIANCES & FURNITURE",
+        logoDesc: "flat 2D house emblem with \"SE\" monogram flanked by small botanical leaves",
+        headline1: "STAY", headline2: "POWERED", subline: "CHARGERS, CABLES & WIRELESS AUDIO",
+        sideLabel: "CHARGERS & ACCESSORIES", sideIcon: "tiny minimal USB-C plug icon", bottomCta: "VISIT SHIVAM ELECTRONICS",
+        bgStart: "#9E2A0B", bgEnd: "#C84312", textColor: "#F6E4C8",
+        productDesc: "a compact white GaN fast wall adapter, matte-black power bank, coiled braided USB-C cable, wireless earbuds in open charging case, and Bluetooth neckband"
+      }),
+      makeTemplate({
+        id: "t5", category: "Electronics & Appliances", title: "Shivam Electronics — DTH Set-Top Box Upgrade",
+        desc: "9:16 terracotta promo for Tata Sky and DishTV set-top boxes, satellite dish, and remotes.",
+        mode: "image", aspectRatio: "9:16", brandName: "SHIVAM ELECTRONICS", brandSub: "APPLIANCES & FURNITURE",
+        logoDesc: "flat 2D house emblem with \"SE\" monogram flanked by small botanical leaves",
+        headline1: "HOME", headline2: "UPGRADE", subline: "CRYSTAL-CLEAR HD VIEWING",
+        sideLabel: "DTH & ENTERTAINMENT", sideIcon: "tiny minimal satellite dish icon", bottomCta: "VISIT SHIVAM ELECTRONICS",
+        bgStart: "#9E2A0B", bgEnd: "#C84312", textColor: "#F6E4C8",
+        productDesc: "Tata Sky and DishTV HD set-top boxes arranged beside a crisp white satellite dish and two modern black remote controls on the terracotta studio floor"
+      }),
+
+      // --- FURNITURE & HOME DECOR (4) ---
+      makeTemplate({
+        id: "t6", category: "Furniture & Home Decor", title: "Walnut Box-Storage Bed & Warm Lamp",
+        desc: "16:9 warm espresso & sand editorial hero showcasing a dark walnut storage bed.",
+        mode: "image", aspectRatio: "16:9", layoutMode: "Widescreen Left-Copy / Right-Product", showSideLabel: false,
+        brandName: "NORDEN LIVING", brandSub: "ARCHITECTURAL FURNITURE", logoDesc: "minimalist line-art chair crest",
+        headline1: "RESTFUL", headline2: "CRAFT", subline: "SOLID WALNUT STORAGE COLLECTION",
+        sideLabel: "BEDROOM STUDIO", sideIcon: "minimal bed icon", bottomCta: "VISIT NORDEN SHOWROOM",
+        fontStyle: "Editorial High-Contrast Serif", backdropStyle: "Textured Plaster/Stone", surfaceFinish: "Warm Natural Walnut Wood",
+        bgStart: "#3B261B", bgEnd: "#6E4B37", textColor: "#F2E6D8", lighting: "Warm golden hour window glow",
+        productDesc: "a dark walnut box-storage king bed dressed in crisp oat-linen bedding paired with a warm ribbed ceramic bedside table lamp"
+      }),
+      makeTemplate({
+        id: "t7", category: "Furniture & Home Decor", title: "Minimalist Bouclé Sofa Living Showcase",
+        desc: "4:5 soft travertine limestone portrait ad for a sculpted cream bouclé sofa.",
+        mode: "image", aspectRatio: "4:5", layoutMode: "Editorial Centerpiece", showSideLabel: false,
+        brandName: "ATELIER FORMA", brandSub: "MODERN LIVING", logoDesc: "clean geometric arch emblem",
+        headline1: "SOFT", headline2: "SILHOUETTE", subline: "SCULPTURAL BOUCLÉ SEATING",
+        sideLabel: "LIVING ROOM", sideIcon: "minimal sofa icon", bottomCta: "EXPLORE ATELIER FORMA",
+        fontStyle: "Clean Modern Geometric Sans", backdropStyle: "Textured Plaster/Stone", surfaceFinish: "Honed Travertine Stone",
+        bgStart: "#D7CFC4", bgEnd: "#EAE4DB", textColor: "#26211D", lighting: "High-key crisp luxury softbox",
+        productDesc: "a curved cream bouclé three-seater designer sofa with a low travertine coffee table and minimalist ceramic vessel"
+      }),
+      makeTemplate({
+        id: "t8", category: "Furniture & Home Decor", title: "Marble & Brass Dining Table Editorial",
+        desc: "4:3 charcoal slate luxury showcase for a veined marble and brushed brass dining set.",
+        mode: "image", aspectRatio: "4:3", layoutMode: "Editorial Centerpiece", showSideLabel: false,
+        brandName: "MAISON VERO", brandSub: "LUXURY DINING", logoDesc: "fine serif MV monogram",
+        headline1: "GATHER", headline2: "IN STYLE", subline: "ITALIAN MARBLE & BRUSHED BRASS",
+        sideLabel: "DINING", sideIcon: "minimal dining icon", bottomCta: "BOOK SHOWROOM TOUR",
+        fontStyle: "Editorial High-Contrast Serif", backdropStyle: "Architectural Pedestal", surfaceFinish: "Brushed Architectural Concrete",
+        bgStart: "#1C1E24", bgEnd: "#323640", textColor: "#E8D5B7", lighting: "Dramatic rim & sculptural key light",
+        productDesc: "an architectural Calacatta marble dining table with fluted brushed-brass pedestal legs and upholstered charcoal dining chairs"
+      }),
+      makeTemplate({
+        id: "t9", category: "Furniture & Home Decor", title: "Handcrafted Ceramic Vase & Rug Flat-Lay",
+        desc: "1:1 warm clay and linen overhead flat-lay of artisan ceramics and woven textiles.",
+        mode: "image", aspectRatio: "1:1", layoutMode: "Minimalist Floating Hero", showSideLabel: false,
+        brandName: "TERRA & LOOM", brandSub: "ARTISAN HOME DECOR", logoDesc: "minimalist clay amphora line mark",
+        headline1: "EARTHY", headline2: "TEXTURES", subline: "HAND-THROWN CERAMICS & HANDLOOM",
+        sideLabel: "DECOR", sideIcon: "minimal vase icon", bottomCta: "SHOP TERRA & LOOM",
+        fontStyle: "Editorial High-Contrast Serif", backdropStyle: "Textured Plaster/Stone", surfaceFinish: "Seamless Matte Studio Floor",
+        bgStart: "#B56A4C", bgEnd: "#D6977A", textColor: "#FDF6EE", cameraAngle: "Overhead architectural flat-lay",
+        productDesc: "hand-thrown matte stoneware ceramic vases with dried pampas stems arranged cleanly beside a folded handloom cotton rug"
+      }),
+
+      // --- JEWELRY & FASHION (5) ---
+      makeTemplate({
+        id: "t10", category: "Jewelry & Fashion", title: "Royal Gold Bridal Necklace Velvet Studio",
+        desc: "4:5 deep royal emerald & antique gold luxury portrait for bridal jewelry.",
+        mode: "image", aspectRatio: "4:5", layoutMode: "Editorial Centerpiece", showSideLabel: false,
+        brandName: "AURELIA JEWELS", brandSub: "BRIDAL COUTURE", logoDesc: "delicate antique-gold diamond crest",
+        headline1: "ROYAL", headline2: "HERITAGE", subline: "22K HANDCRAFTED BRIDAL GOLD",
+        sideLabel: "HIGH JEWELRY", sideIcon: "minimal diamond icon", bottomCta: "BOOK PRIVATE VIEWING",
+        fontStyle: "Editorial High-Contrast Serif", backdropStyle: "Architectural Pedestal", surfaceFinish: "Plush Matte Velvet Plinth",
+        bgStart: "#062C22", bgEnd: "#0E4A3A", textColor: "#E8CFA0", lighting: "Moody editorial chiaroscuro",
+        productDesc: "an intricate 22k antique gold and uncut polki diamond bridal necklace draped gracefully over a deep emerald velvet jewelry bust"
+      }),
+      makeTemplate({
+        id: "t11", category: "Jewelry & Fashion", title: "Solitaire Diamond Ring Macro Sparkle",
+        desc: "1:1 obsidian black reflective glass macro showcase for a solitaire diamond ring.",
+        mode: "image", aspectRatio: "1:1", layoutMode: "Minimalist Floating Hero", showSideLabel: false,
+        brandName: "LUMIÈRE DIAMONDS", brandSub: "FINE SOLITAIRES", logoDesc: "minimalist four-point star emblem",
+        headline1: "PURE", headline2: "BRILLIANCE", subline: "CERTIFIED GIA SOLITAIRES",
+        sideLabel: "SOLITAIRES", sideIcon: "minimal ring icon", bottomCta: "DISCOVER LUMIÈRE",
+        fontStyle: "Editorial High-Contrast Serif", backdropStyle: "Dark Reflective Glass", surfaceFinish: "Dark Reflective Obsidian Glass",
+        bgStart: "#070709", bgEnd: "#191B22", textColor: "#F8FAFC", cameraAngle: "Macro close-up detail", lens: "100mm macro product lens",
+        lighting: "Dramatic rim & sculptural key light", shadowQuality: "Subtle glossy mirror reflection",
+        productDesc: "a platinum solitaire engagement ring with a brilliantly faceted round diamond resting on a mirror-black obsidian glass surface"
+      }),
+      makeTemplate({
+        id: "t12", category: "Jewelry & Fashion", title: "Luxury Mechanical Chronograph Watch Film",
+        desc: "9:16 noir video reel with dramatic rim lighting and smooth 30° orbital camera dolly.",
+        mode: "video", aspectRatio: "9:16", layoutMode: "Vertical Top-Header Showcase", showSideLabel: true,
+        brandName: "CHRONOS GENÈVE", brandSub: "SWISS HOROLOGY", logoDesc: "minimalist crown & gear crest",
+        headline1: "MASTER", headline2: "OF TIME", subline: "AUTOMATIC CHRONOGRAPH",
+        sideLabel: "SWISS HOROLOGY", sideIcon: "tiny minimal watch icon", bottomCta: "EXPLORE THE COLLECTION",
+        fontStyle: "Giant Bold Condensed Uppercase", backdropStyle: "Dark Reflective Glass", surfaceFinish: "Dark Reflective Obsidian Glass",
+        bgStart: "#090B10", bgEnd: "#1F2430", textColor: "#E2C08D", lighting: "Dramatic rim & sculptural key light",
+        videoDuration: "8s", videoCamera: "Smooth 30° orbital arc", videoMotion: "Soft sweeping studio light rays",
+        productDesc: "a brushed titanium and rose-gold mechanical chronograph watch with visible sapphire skeleton dial resting on a dark obsidian plinth"
+      }),
+      makeTemplate({
+        id: "t13", category: "Jewelry & Fashion", title: "Banarasi Silk Saree Festive Editorial",
+        desc: "9:16 rich maroon & champagne gold vertical showcase for handwoven silk sarees.",
+        mode: "image", aspectRatio: "9:16", layoutMode: "Vertical Top-Header Showcase", showSideLabel: true,
+        brandName: "KASHI WEAVES", brandSub: "HERITAGE SILKS", logoDesc: "delicate lotus & zari thread emblem",
+        headline1: "WOVEN", headline2: "ROYALTY", subline: "PURE ZARI BANARASI SILK",
+        sideLabel: "FESTIVE COUTURE", sideIcon: "tiny minimal lotus icon", bottomCta: "VISIT KASHI WEAVES",
+        fontStyle: "Editorial High-Contrast Serif", backdropStyle: "Seamless Studio Gradient", surfaceFinish: "Seamless Matte Studio Floor",
+        bgStart: "#5C0A1B", bgEnd: "#8E162E", textColor: "#F5DEB3", lighting: "Warm golden hour window glow",
+        productDesc: "a richly draped crimson Banarasi Katan silk saree featuring intricate gold zari brocade borders folded artistically on a warm studio pedestal"
+      }),
+      makeTemplate({
+        id: "t14", category: "Jewelry & Fashion", title: "Streetwear Sneaker Floating Levitation",
+        desc: "1:1 electric cobalt & ice white dynamic floating hero shot for limited-edition sneakers.",
+        mode: "image", aspectRatio: "1:1", layoutMode: "Minimalist Floating Hero", showSideLabel: false,
+        brandName: "STRIDE LAB", brandSub: "LIMITED FOOTWEAR", logoDesc: "bold slanted S lightning mark",
+        headline1: "ZERO", headline2: "GRAVITY", subline: "DROP 04 — LIMITED EDITION",
+        sideLabel: "STREETWEAR", sideIcon: "minimal bolt icon", bottomCta: "SHOP STRIDE LAB",
+        fontStyle: "Giant Bold Condensed Uppercase", backdropStyle: "Seamless Studio Gradient", surfaceFinish: "Seamless Matte Studio Floor",
+        bgStart: "#0F2B8C", bgEnd: "#2563EB", textColor: "#F8FAFC", shadowQuality: "Floating studio drop shadow",
+        productDesc: "a pair of sculpted white, cobalt-blue, and metallic-silver streetwear sneakers levitating dynamically in mid-air at a sharp three-quarter angle"
+      }),
+
+      // --- FOOD, BAKERY & CAFE (4) ---
+      makeTemplate({
+        id: "t15", category: "Food, Bakery & Cafe", title: "Artisan Sourdough & Espresso Morning Light",
+        desc: "4:5 warm oat & roasted coffee editorial featuring crusty sourdough and ceramic espresso.",
+        mode: "image", aspectRatio: "4:5", layoutMode: "Editorial Centerpiece", showSideLabel: false,
+        brandName: "HEARTH & CRUMB", brandSub: "ARTISAN BAKERY & CAFE", logoDesc: "minimalist wheat-stalk circular crest",
+        headline1: "BAKED", headline2: "AT DAWN", subline: "SLOW-FERMENTED SOURDOUGH",
+        sideLabel: "MORNING BATCH", sideIcon: "minimal wheat icon", bottomCta: "VISIT HEARTH & CRUMB",
+        fontStyle: "Editorial High-Contrast Serif", backdropStyle: "Textured Plaster/Stone", surfaceFinish: "Warm Natural Walnut Wood",
+        bgStart: "#3B2314", bgEnd: "#6B4228", textColor: "#F5EFE6", lighting: "Warm golden hour window glow",
+        productDesc: "a golden-crust artisan sourdough loaf lightly dusted with flour beside flaky butter croissants and a speckled stoneware espresso cup"
+      }),
+      makeTemplate({
+        id: "t16", category: "Food, Bakery & Cafe", title: "Handcrafted Festive Mithai Sweet Box",
+        desc: "1:1 saffron gold & royal magenta festive showcase for luxury Indian sweets.",
+        mode: "image", aspectRatio: "1:1", layoutMode: "Editorial Centerpiece", showSideLabel: false,
+        brandName: "ROYAL MITHAS", brandSub: "ARTISAN SWEETS & GIFTS", logoDesc: "ornate minimalist paisley crest",
+        headline1: "SWEET", headline2: "TRADITION", subline: "PURE GHEE & SAFFRON MITHAI",
+        sideLabel: "FESTIVE SWEETS", sideIcon: "minimal lotus icon", bottomCta: "ORDER FESTIVE BOXES",
+        fontStyle: "Editorial High-Contrast Serif", backdropStyle: "Seamless Studio Gradient", surfaceFinish: "Seamless Matte Studio Floor",
+        bgStart: "#7A0D3D", bgEnd: "#B81D5E", textColor: "#FDE08D", lighting: "Warm golden hour window glow",
+        productDesc: "an open luxury gold-foiled festive mithai gift box filled with pistachio barfi, saffron kaju katli topped with silver varq, and rose ladoos"
+      }),
+      makeTemplate({
+        id: "t17", category: "Food, Bakery & Cafe", title: "Cold Brew Coffee Splash Motion Reel",
+        desc: "9:16 dark amber slow-motion video reel capturing cold brew coffee pouring over ice.",
+        mode: "video", aspectRatio: "9:16", layoutMode: "Vertical Top-Header Showcase", showSideLabel: true,
+        brandName: "ROAST THEORY", brandSub: "CRAFT COLD BREW", logoDesc: "minimalist coffee bean geometric emblem",
+        headline1: "CHILLED", headline2: "PERFECTION", subline: "18-HOUR SLOW STEEPED",
+        sideLabel: "CRAFT COFFEE", sideIcon: "tiny minimal coffee cup icon", bottomCta: "SIP ROAST THEORY",
+        fontStyle: "Giant Bold Condensed Uppercase", backdropStyle: "Seamless Studio Gradient", surfaceFinish: "Dark Reflective Obsidian Glass",
+        bgStart: "#1F1108", bgEnd: "#4A2611", textColor: "#F5DEC4", lighting: "Dramatic rim & sculptural key light",
+        videoDuration: "6s", videoCamera: "Slow cinematic push-in dolly", videoMotion: "Crisp slow-motion liquid splash",
+        productDesc: "a crystal-clear ribbed glass filled with crystal ice cubes as rich dark-amber cold brew coffee and silky cream swirl together in crisp slow motion"
+      }),
+      makeTemplate({
+        id: "t18", category: "Food, Bakery & Cafe", title: "Wood-Fired Gourmet Pizza Steam Close-Up",
+        desc: "16:9 smoky charcoal & ember red widescreen hero for artisan wood-fired pizza.",
+        mode: "image", aspectRatio: "16:9", layoutMode: "Widescreen Left-Copy / Right-Product", showSideLabel: false,
+        brandName: "FORNO VIVO", brandSub: "WOOD-FIRED PIZZERIA", logoDesc: "minimalist flame & oven arch icon",
+        headline1: "FIRED", headline2: "TO ORDER", subline: "NEAPOLITAN SOURDOUGH CRUST",
+        sideLabel: "WOOD-FIRED", sideIcon: "minimal flame icon", bottomCta: "RESERVE YOUR TABLE",
+        fontStyle: "Giant Bold Condensed Uppercase", backdropStyle: "Solid Matte", surfaceFinish: "Brushed Architectural Concrete",
+        bgStart: "#1C1414", bgEnd: "#4A1814", textColor: "#FFF3E2", cameraAngle: "45° three-quarter studio",
+        productDesc: "a blistered Neapolitan margherita pizza with melted buffalo mozzarella, vibrant San Marzano tomato sauce, fresh basil leaves, and delicate rising steam"
+      }),
+
+      // --- BEAUTY, SKINCARE & FRAGRANCE (4) ---
+      makeTemplate({
+        id: "t19", category: "Beauty, Skincare & Fragrance", title: "Botanical Vitamin C Serum Glass Dropper",
+        desc: "4:5 sage botanical green & sunlit pearl studio showcase for clean skincare.",
+        mode: "image", aspectRatio: "4:5", layoutMode: "Editorial Centerpiece", showSideLabel: false,
+        brandName: "VERDANT SKIN", brandSub: "BOTANICAL CLINICALS", logoDesc: "fine minimalist leaf monogram",
+        headline1: "DAILY", headline2: "RADIANCE", subline: "15% VITAMIN C + FERULIC",
+        sideLabel: "CLEAN SKINCARE", sideIcon: "minimal leaf icon", bottomCta: "SHOP VERDANT SKIN",
+        fontStyle: "Clean Modern Geometric Sans", backdropStyle: "Textured Plaster/Stone", surfaceFinish: "Honed Travertine Stone",
+        bgStart: "#2D4739", bgEnd: "#527862", textColor: "#F4F6F0", lighting: "High-key crisp luxury softbox",
+        productDesc: "a frosted amber glass Vitamin C serum bottle with a white-and-gold glass dropper resting on a smooth travertine stone beside a fresh citrus slice"
+      }),
+      makeTemplate({
+        id: "t20", category: "Beauty, Skincare & Fragrance", title: "Oud Perfume Amber Smoke Luxury Film",
+        desc: "9:16 warm bronze & smoky obsidian luxury video reel with rising aromatic wisps.",
+        mode: "video", aspectRatio: "9:16", layoutMode: "Vertical Top-Header Showcase", showSideLabel: true,
+        brandName: "MAISON AMBRE", brandSub: "HAUTE PARFUMERIE", logoDesc: "minimalist gilded MA crest",
+        headline1: "VELVET", headline2: "OUD", subline: "EXTRAIT DE PARFUM",
+        sideLabel: "HAUTE PARFUMERIE", sideIcon: "tiny minimal flacon icon", bottomCta: "DISCOVER MAISON AMBRE",
+        fontStyle: "Editorial High-Contrast Serif", backdropStyle: "Dark Reflective Glass", surfaceFinish: "Dark Reflective Obsidian Glass",
+        bgStart: "#140D08", bgEnd: "#3D2514", textColor: "#E8C897", lighting: "Moody editorial chiaroscuro",
+        videoDuration: "8s", videoCamera: "Slow cinematic push-in dolly", videoMotion: "Wisps of warm aromatic smoke",
+        productDesc: "a heavy faceted amber-glass oud perfume flacon with a matte-black magnetic cap surrounded by delicate illuminated wisps of warm incense smoke"
+      }),
+      makeTemplate({
+        id: "t21", category: "Beauty, Skincare & Fragrance", title: "Matte Lipstick Color-Block Pop Studio",
+        desc: "1:1 bold crimson & blush rose pop-editorial showcase for velvet matte lipsticks.",
+        mode: "image", aspectRatio: "1:1", layoutMode: "Bold Split Grid", showSideLabel: false,
+        brandName: "VELOUR BEAUTY", brandSub: "COLOR COSMETICS", logoDesc: "sleek geometric V emblem",
+        headline1: "BOLD", headline2: "VELVET", subline: "WEIGHTLESS MATTE PIGMENT",
+        sideLabel: "LIP COLOR", sideIcon: "minimal lip icon", bottomCta: "SHOP VELOUR BEAUTY",
+        fontStyle: "Giant Bold Condensed Uppercase", backdropStyle: "Seamless Studio Gradient", surfaceFinish: "Seamless Matte Studio Floor",
+        bgStart: "#9B1239", bgEnd: "#E11D48", textColor: "#FFF1F2", lighting: "High-key crisp luxury softbox",
+        productDesc: "three sleek gold-cased velvet matte lipsticks in crimson, rosewood, and berry shades standing upright with a smooth artistic pigment swatch"
+      }),
+      makeTemplate({
+        id: "t22", category: "Beauty, Skincare & Fragrance", title: "Ayurvedic Herbal Hair Oil Earthy Spa",
+        desc: "4:3 deep forest moss & warm sandstone editorial for traditional Ayurvedic care.",
+        mode: "image", aspectRatio: "4:3", layoutMode: "Editorial Centerpiece", showSideLabel: false,
+        brandName: "VANA AYURVEDA", brandSub: "PURE HERBAL RITUALS", logoDesc: "minimalist banyan leaf emblem",
+        headline1: "PURE", headline2: "ROOTS", subline: "COLD-PRESSED BHRINGRAJ ELIXIR",
+        sideLabel: "AYURVEDA", sideIcon: "minimal herb icon", bottomCta: "EXPLORE VANA AYURVEDA",
+        fontStyle: "Editorial High-Contrast Serif", backdropStyle: "Textured Plaster/Stone", surfaceFinish: "Honed Travertine Stone",
+        bgStart: "#1E3326", bgEnd: "#3B5943", textColor: "#F2E9D8", lighting: "Warm golden hour window glow",
+        productDesc: "an apothecary dark-green glass bottle of Ayurvedic herbal hair oil with brass cap surrounded by fresh curry leaves and a small brass bowl"
+      }),
+
+      // --- TECH, GADGETS & AUTOMOTIVE (3) ---
+      makeTemplate({
+        id: "t23", category: "Tech, Gadgets & Automotive", title: "Flagship Smartphone Titanium Reveal",
+        desc: "16:9 brushed graphite & metallic silver widescreen video reveal for a flagship phone.",
+        mode: "video", aspectRatio: "16:9", layoutMode: "Widescreen Left-Copy / Right-Product", showSideLabel: false,
+        brandName: "AETHER MOBILE", brandSub: "FLAGSHIP SERIES", logoDesc: "ultra-minimal geometric A prism",
+        headline1: "TITANIUM", headline2: "PRO", subline: "ENGINEERED FOR THE NEXT ERA",
+        sideLabel: "FLAGSHIP", sideIcon: "minimal phone icon", bottomCta: "PRE-ORDER NOW",
+        fontStyle: "Clean Modern Geometric Sans", backdropStyle: "Dark Reflective Glass", surfaceFinish: "Dark Reflective Obsidian Glass",
+        bgStart: "#111318", bgEnd: "#2A2F3A", textColor: "#F1F5F9", lighting: "Dramatic rim & sculptural key light",
+        videoDuration: "8s", videoCamera: "Smooth 30° orbital arc", videoMotion: "Subtle screen and LED glow pulse",
+        productDesc: "a sleek brushed-titanium flagship smartphone angled sharply to showcase its triple pro camera array and luminous edge-to-edge OLED display"
+      }),
+      makeTemplate({
+        id: "t24", category: "Tech, Gadgets & Automotive", title: "Noise-Cancelling Headphones Neon Cyber",
+        desc: "1:1 midnight indigo & cyan glow studio shot for wireless ANC headphones.",
+        mode: "image", aspectRatio: "1:1", layoutMode: "Editorial Centerpiece", showSideLabel: false,
+        brandName: "VOLTIX AUDIO", brandSub: "STUDIO ACOUSTICS", logoDesc: "minimalist soundwave V mark",
+        headline1: "SILENCE", headline2: "THE NOISE", subline: "SPATIAL AUDIO • 48H BATTERY",
+        sideLabel: "PRO AUDIO", sideIcon: "minimal headphone icon", bottomCta: "SHOP VOLTIX AUDIO",
+        fontStyle: "Giant Bold Condensed Uppercase", backdropStyle: "Seamless Studio Gradient", surfaceFinish: "Dark Reflective Obsidian Glass",
+        bgStart: "#0B102E", bgEnd: "#1E2A6E", textColor: "#67E8F9", lighting: "Dramatic rim & sculptural key light",
+        productDesc: "matte-black over-ear active noise-cancelling headphones with subtle cyan LED accent rings resting on a reflective dark studio surface"
+      }),
+      makeTemplate({
+        id: "t25", category: "Tech, Gadgets & Automotive", title: "Electric Scooter Urban Dawn Hero",
+        desc: "16:9 slate teal & sunrise coral widescreen hero for a modern electric scooter.",
+        mode: "image", aspectRatio: "16:9", layoutMode: "Widescreen Left-Copy / Right-Product", showSideLabel: false,
+        brandName: "KINETIC EV", brandSub: "URBAN MOBILITY", logoDesc: "sleek aerodynamic K wing mark",
+        headline1: "RIDE", headline2: "ELECTRIC", subline: "180 KM RANGE • ZERO EMISSIONS",
+        sideLabel: "EV MOBILITY", sideIcon: "minimal bolt icon", bottomCta: "BOOK A TEST RIDE",
+        fontStyle: "Giant Bold Condensed Uppercase", backdropStyle: "Seamless Studio Gradient", surfaceFinish: "Brushed Architectural Concrete",
+        bgStart: "#0F3443", bgEnd: "#2B5E73", textColor: "#FFE4D6", cameraAngle: "Slight low-angle monumental", lens: "35mm architectural wide",
+        productDesc: "a futuristic matte-teal and brushed-aluminum electric urban scooter parked at a sharp three-quarter hero angle with glowing LED headlamp"
+      }),
+
+      // --- FESTIVE & MEGA SALE CAMPAIGNS (3) ---
+      makeTemplate({
+        id: "t26", category: "Festive & Mega Sale Campaigns", title: "Diwali Mega Dhamaka Gold & Crimson Banner",
+        desc: "16:9 festive ruby & marigold gold widescreen banner for Diwali mega offers.",
+        mode: "image", aspectRatio: "16:9", layoutMode: "Widescreen Left-Copy / Right-Product", showSideLabel: false,
+        brandName: "UTSAV EMPORIUM", brandSub: "FESTIVE MEGA SALE", logoDesc: "minimalist glowing diya crest",
+        headline1: "DIWALI", headline2: "DHAMAKA", subline: "FESTIVE OFFERS ACROSS ALL CATEGORIES",
+        sideLabel: "FESTIVE SALE", sideIcon: "minimal diya icon", bottomCta: "VISIT SHOWROOM TODAY",
+        fontStyle: "Giant Bold Condensed Uppercase", backdropStyle: "Seamless Studio Gradient", surfaceFinish: "Seamless Matte Studio Floor",
+        bgStart: "#6E0B18", bgEnd: "#B0172A", textColor: "#FCD34D", lighting: "Warm golden hour window glow",
+        productDesc: "handcrafted glowing hammered-brass diyas arranged beside luxury crimson-and-gold festive gift hampers and warm ambient bokeh lanterns"
+      }),
+      makeTemplate({
+        id: "t27", category: "Festive & Mega Sale Campaigns", title: "Monsoon Flash Sale Electric Cobalt Story",
+        desc: "9:16 deep storm blue & crisp white vertical banner for limited-time monsoon deals.",
+        mode: "image", aspectRatio: "9:16", layoutMode: "Vertical Top-Header Showcase", showSideLabel: true,
+        brandName: "METRO MART", brandSub: "ELECTRONICS & LIFESTYLE", logoDesc: "clean bold M shield monogram",
+        headline1: "MONSOON", headline2: "FLASH SALE", subline: "LIMITED-TIME SEASONAL DROPS",
+        sideLabel: "48-HOUR FLASH DEALS", sideIcon: "tiny minimal raindrop icon", bottomCta: "SHOP METRO MART",
+        fontStyle: "Giant Bold Condensed Uppercase", backdropStyle: "Seamless Studio Gradient", surfaceFinish: "Dark Reflective Obsidian Glass",
+        bgStart: "#0B2545", bgEnd: "#1D4E89", textColor: "#F8FAFC", lighting: "Dramatic rim & sculptural key light",
+        productDesc: "a curated podium lineup of a sleek waterproof Bluetooth speaker, smart home appliance, and compact umbrella with crisp studio reflections"
+      }),
+      makeTemplate({
+        id: "t28", category: "Festive & Mega Sale Campaigns", title: "Grand Opening Showroom Ribbon Launch",
+        desc: "1:1 champagne ivory & royal burgundy launch graphic for a new store opening.",
+        mode: "image", aspectRatio: "1:1", layoutMode: "Editorial Centerpiece", showSideLabel: false,
+        brandName: "THE GRAND PAVILION", brandSub: "FLAGSHIP SHOWROOM", logoDesc: "minimalist architectural arch crest",
+        headline1: "GRAND", headline2: "OPENING", subline: "EXPERIENCE OUR NEW FLAGSHIP STORE",
+        sideLabel: "NOW OPEN", sideIcon: "minimal ribbon icon", bottomCta: "JOIN US THIS WEEKEND",
+        fontStyle: "Editorial High-Contrast Serif", backdropStyle: "Architectural Pedestal", surfaceFinish: "Honed Travertine Stone",
+        bgStart: "#4A0E1E", bgEnd: "#781A32", textColor: "#F6E7CB", lighting: "High-key crisp luxury softbox",
+        productDesc: "a sculpted matte-stone launch pedestal draped with a lustrous champagne-gold silk ribbon and brushed-brass ceremonial scissors"
+      })
+    ];
+
+    /* =========================================================================
+       3. CURATED DESIGNER PALETTES (15+) & RANDOM COMBO POOLS
+       ========================================================================= */
+    const DESIGNER_PALETTES = [
+      { name: "Burnt Terracotta & Cream", bgStart: "#9E2A0B", bgEnd: "#C84312", textColor: "#F6E4C8" },
+      { name: "Royal Emerald & Antique Gold", bgStart: "#062C22", bgEnd: "#0E4A3A", textColor: "#E8CFA0" },
+      { name: "Obsidian Noir & Champagne", bgStart: "#0A0A0E", bgEnd: "#1E1F26", textColor: "#F0D9B5" },
+      { name: "Midnight Cobalt & Ice White", bgStart: "#0B1938", bgEnd: "#1D4ED8", textColor: "#F8FAFC" },
+      { name: "Warm Espresso & Oat Linen", bgStart: "#362013", bgEnd: "#663E26", textColor: "#F5EFE6" },
+      { name: "Royal Crimson & Marigold", bgStart: "#660A18", bgEnd: "#A8152B", textColor: "#FCD34D" },
+      { name: "Travertine Sand & Espresso", bgStart: "#D8CFC4", bgEnd: "#ECE5DC", textColor: "#261E18" },
+      { name: "Botanical Sage & Pearl", bgStart: "#263F32", bgEnd: "#4A705B", textColor: "#F4F7F2" },
+      { name: "Deep Indigo & Electric Cyan", bgStart: "#0B102E", bgEnd: "#1E2B6F", textColor: "#67E8F9" },
+      { name: "Charcoal Slate & Warm Brass", bgStart: "#1A1D24", bgEnd: "#323744", textColor: "#E5C99B" },
+      { name: "Terracotta Clay & Ivory", bgStart: "#A65A3E", bgEnd: "#CC7F60", textColor: "#FDF6EE" },
+      { name: "Royal Plum & Soft Rose Gold", bgStart: "#2E1033", bgEnd: "#571E61", textColor: "#F6D5CE" },
+      { name: "Slate Teal & Sunrise Coral", bgStart: "#0F3443", bgEnd: "#2A5E73", textColor: "#FFE4D6" },
+      { name: "Velvet Burgundy & Champagne", bgStart: "#4A0E1E", bgEnd: "#7A1B34", textColor: "#F6E7CB" },
+      { name: "Graphite Steel & Pure Silver", bgStart: "#14171F", bgEnd: "#2D3342", textColor: "#E2E8F0" },
+      { name: "Forest Moss & Warm Sandstone", bgStart: "#1C3024", bgEnd: "#375742", textColor: "#F2E8D5" }
+    ];
+
+    const RANDOM_HEADLINES = [
+      ["PURE", "CRAFT", "DESIGNED FOR MODERN LIVING"],
+      ["ELEVATE", "EVERYDAY", "SIGNATURE STUDIO COLLECTION"],
+      ["TIMELESS", "DESIGN", "CRAFTED TO STAND OUT"],
+      ["HOME", "UPGRADE", "ESSENTIALS MADE EXTRAORDINARY"],
+      ["NEXT", "GENERATION", "PRECISION PERFORMANCE"],
+      ["BOLD", "PRESENCE", "LIMITED SEASONAL EDITION"],
+      ["QUIET", "LUXURY", "REFINED IN EVERY DETAIL"]
+    ];
+
+    const ASPECT_RATIOS = [
+      { id: "9:16", label: "9:16", sub: "Vertical Story", w: 13, h: 22 },
+      { id: "16:9", label: "16:9", sub: "Widescreen Hero", w: 23, h: 13 },
+      { id: "1:1", label: "1:1", sub: "Square Feed", w: 17, h: 17 },
+      { id: "4:5", label: "4:5", sub: "Portrait Ad", w: 15, h: 19 },
+      { id: "4:3", label: "4:3", sub: "Showcase", w: 19, h: 14 },
+      { id: "3:4", label: "3:4", sub: "Print Poster", w: 14, h: 19 },
+      { id: "21:9", label: "21:9", sub: "Ultrawide", w: 25, h: 11 }
+    ];
+
+    const BRAND_PRESETS = {
+      shivam: { name: "Shivam Electronics", tag: "Terracotta Studio", tplId: "t1" },
+      aurelia: { name: "Aurelia Jewels", tag: "Emerald & Gold", tplId: "t10" },
+      voltix: { name: "Voltix Audio", tag: "Indigo & Cyan", tplId: "t24" },
+      hearth: { name: "Hearth & Crumb", tag: "Espresso & Linen", tplId: "t15" },
+      utsav: { name: "Utsav Emporium", tag: "Crimson & Gold", tplId: "t26" },
+      norden: { name: "Norden Living", tag: "Walnut & Sand", tplId: "t6" }
+    };
+
+    const QUICK_PRODUCTS = [
+      { label: "Split AC & Remote", text: "a sleek matte-white inverter split AC indoor unit with crisp louvers and its minimalist LCD remote control resting cleanly below" },
+      { label: "Handcrafted Wooden Mandir", text: "a handcrafted warm-teak wooden home mandir with open peacock-feather etched doors, glowing backlit devotional panel, and brass handles" },
+      { label: "Smart 4K LED TVs", text: "two sleek bezel-less 4K Smart LED TVs displaying vivid golden sunset landscapes with minimalist black remotes on the studio floor" },
+      { label: "Tata Sky & DishTV", text: "Tata Sky and DishTV HD set-top boxes with a crisp white satellite dish and two modern remotes arranged neatly" },
+      { label: "Chargers & Audio Kit", text: "a white GaN fast wall adapter, matte-black power bank, braided USB-C cable, wireless earbuds in open case, and Bluetooth neckband" },
+      { label: "Walnut Storage Bed", text: "a dark walnut box-storage king bed dressed in crisp oat-linen bedding paired with a warm ceramic bedside lamp" },
+      { label: "Bridal Gold Necklace", text: "an intricate 22k gold and uncut diamond bridal necklace draped gracefully over a matte velvet jewelry bust" }
+    ];
+
+    const GUARDRAIL_OPTIONS = [
+      "Full-bleed edge-to-edge",
+      "No borders/mockups/frame-within-frame",
+      "No plastic wrap or shop clutter",
+      "No extra floating text or watermarks",
+      "Preserve exact uploaded logo/product geometry"
+    ];
+
+    /* =========================================================================
+       4. APPLICATION STATE & STORAGE
+       ========================================================================= */
+    let state = JSON.parse(JSON.stringify(TEMPLATES_28[0]));
+    let activeBrandKey = "shivam";
+    let activeOutputTab = "master";
+    let activeGalleryCategory = "All";
+
+    function loadCustomBrands() {
+      try { return JSON.parse(localStorage.getItem("adcraft_custom_brands_v3") || "{}"); } catch { return {}; }
+    }
+    function loadHistory() {
+      try { return JSON.parse(localStorage.getItem("adcraft_history_v3") || "[]"); } catch { return []; }
+    }
+    function saveStateAuto() {
+      try { localStorage.setItem("adcraft_state_v3", JSON.stringify(state)); } catch {}
+    }
+
+    /* =========================================================================
+       5. NATURAL COLOR NAMER & 3-FORMAT PROMPT ENGINE
+       ========================================================================= */
+    function hexToDescriptiveColor(hex) {
+      if (!/^#[0-9A-Fa-f]{6}$/.test(hex)) return "rich studio tone";
+      const r = parseInt(hex.slice(1,3),16)/255, g = parseInt(hex.slice(3,5),16)/255, b = parseInt(hex.slice(5,7),16)/255;
+      const max = Math.max(r,g,b), min = Math.min(r,g,b);
+      let h = 0, s = 0, l = (max+min)/2;
+      if (max !== min) {
+        const d = max - min;
+        s = l > 0.5 ? d/(2-max-min) : d/(max+min);
+        switch (max) {
+          case r: h = (g-b)/d + (g<b ? 6 : 0); break;
+          case g: h = (b-r)/d + 2; break;
+          case b: h = (r-g)/d + 4; break;
+        }
+        h *= 60;
+      }
+      const lum = Math.round(l*100), sat = Math.round(s*100);
+      if (sat < 10) {
+        if (lum < 14) return "deep obsidian black";
+        if (lum < 30) return "matte charcoal";
+        if (lum < 55) return "brushed graphite";
+        if (lum < 82) return "warm travertine limestone";
+        return "crisp pure white";
+      }
+      let shade = lum < 22 ? "deep " : (lum < 38 ? "rich " : (lum > 78 ? "warm pale " : ""));
+      let hue = "terracotta";
+      if (h < 12 || h >= 348) hue = sat > 55 ? "royal crimson" : "terracotta clay";
+      else if (h < 28) hue = lum < 45 ? "burnt terracotta-orange" : "warm apricot";
+      else if (h < 45) hue = lum > 72 ? "warm cream" : (lum < 35 ? "espresso brown" : "marigold gold");
+      else if (h < 62) hue = lum > 72 ? "champagne ivory" : "antique gold";
+      else if (h < 150) hue = lum < 35 ? "royal emerald" : "botanical sage green";
+      else if (h < 215) hue = lum > 50 ? "electric cyan" : "slate teal";
+      else if (h < 260) hue = lum < 30 ? "midnight navy" : "electric cobalt";
+      else hue = "royal plum";
+      return (shade + hue).trim();
+    }
+
+    function fmtColor(hex) {
+      const desc = hexToDescriptiveColor(hex);
+      const useHex = state.mode === "image" && state.includeHex;
+      return useHex ? `${desc} (${hex.toUpperCase()})` : desc;
+    }
+
+    function generatePrompts() {
+      const isVideo = state.mode === "video";
+      const arMeta = ASPECT_RATIOS.find(a => a.id === state.aspectRatio) || ASPECT_RATIOS[0];
+      const c1 = fmtColor(state.bgStart), c2 = fmtColor(state.bgEnd), ct = fmtColor(state.textColor);
+      const hPair = [state.headline1.trim(), state.headline2.trim()].filter(Boolean).join('" over "');
+
+      const brandHeader = `Brand Header: ${ct} ${state.logoDesc} above "${state.brandName}"` + (state.brandSub.trim() ? ` and "${state.brandSub.trim()}".` : ".");
+      const headlineStr = hPair ? `Giant ${state.fontStyle.toLowerCase()} ${ct} display typography reading "${hPair}" layered cleanly behind the product showcase.` : "";
+
+      let layoutNotes = `Layout Architecture: ${state.layoutMode}.`;
+      if (state.showSideLabel && state.sideLabel.trim()) {
+        layoutNotes += ` Along the left edge runs a thin vertical ${ct} hairline with vertical tracked text "${state.sideLabel.trim()}"` + (state.sideIcon.trim() ? ` and a ${state.sideIcon.trim()} below.` : ".");
+      }
+      if ((state.aspectRatio === "16:9" || state.aspectRatio === "21:9") && state.subline.trim()) {
+        layoutNotes += ` Align the logo, headline, and wide-spaced subline "${state.subline.trim()}" cleanly on the left side, with the product showcase arranged across the right side.`;
+      } else if (state.subline.trim()) {
+        layoutNotes += ` Wide-spaced subline reading "${state.subline.trim()}".`;
+      }
+      if (state.bottomCta.trim()) {
+        layoutNotes += ` At the bottom center in small wide-spaced ${ct} capitals is "${state.bottomCta.trim()}".`;
+      }
+
+      const guardList = [...state.guardrails];
+      if (!isVideo && state.includeHex) guardList.push("Do not render hex codes as text");
+      const guardStr = guardList.join(", ");
+
+      // 1. MASTER DIRECTOR PROMPT
+      let master = "";
+      if (!isVideo) {
+        master = `Full-bleed ${state.aspectRatio} ${arMeta.sub.toLowerCase()} promotional graphic for ${state.brandName} on a ${state.backdropStyle.toLowerCase()} backdrop (${c1} to ${c2}) with a ${state.surfaceFinish.toLowerCase()}, ${state.lighting.toLowerCase()}, and ${state.shadowQuality.toLowerCase()}.\n\n` +
+          `${brandHeader} ${headlineStr} ${layoutNotes}\n\n` +
+          `Product Showcase: Centered cleanly on the studio surface is ${state.productDesc || "the hero product"}. Captured from a ${state.cameraAngle.toLowerCase()} perspective on a ${state.lens.toLowerCase()} lens — ${state.qualityBooster.toLowerCase()}.\n\n` +
+          `Framing & Guardrails: ${guardStr}.`;
+      } else {
+        master = `Cinematic ${state.videoDuration} ${state.aspectRatio} commercial advertisement video for ${state.brandName}, filmed against a ${state.backdropStyle.toLowerCase()} transitioning from ${c1} to ${c2} over a ${state.surfaceFinish.toLowerCase()}.\n\n` +
+          `Subject & Typography: Featuring ${state.productDesc || "the hero product"}. ${brandHeader} ${headlineStr} ${layoutNotes}\n\n` +
+          `Camera & Motion Choreography: Shot from a ${state.cameraAngle.toLowerCase()} angle on a ${state.lens.toLowerCase()} with ${state.lighting.toLowerCase()} and ${state.shadowQuality.toLowerCase()}. Execute a ${state.videoCamera.toLowerCase()} with ${state.videoMotion.toLowerCase()} at ${state.videoPacing.toLowerCase()} pacing. ${state.qualityBooster}.\n\n` +
+          `Audio & Framing: ${state.videoAudio}. ${guardStr}.`;
+      }
+
+      // 2. STRUCTURED BLUEPRINT
+      const structured = [
+        `Format: Full-bleed ${state.aspectRatio} (${arMeta.sub}) ${isVideo ? `— ${state.videoDuration} Commercial Video` : "Promotional Graphic"}`,
+        `Backdrop & Surface: ${state.backdropStyle} (${c1} to ${c2}), ${state.surfaceFinish}.`,
+        brandHeader,
+        `Display Headline: ${headlineStr}`,
+        layoutNotes,
+        `Product Showcase: ${state.productDesc || "Hero product"}.`,
+        `Lighting & Camera: ${state.lighting} | ${state.shadowQuality} | ${state.cameraAngle} | ${state.lens} | ${state.qualityBooster}.`,
+        ...(isVideo ? [`Video Choreography: ${state.videoDuration} | ${state.videoCamera} | ${state.videoMotion} | Pacing: ${state.videoPacing} | Audio: ${state.videoAudio}.`] : []),
+        `Framing: ${guardStr}.`
+      ].join("\n\n");
+
+      // 3. MIDJOURNEY / COMPACT
+      const noFlags = [];
+      if (state.guardrails.some(g => g.includes("plastic"))) noFlags.push("plastic wrap, shop clutter");
+      if (state.guardrails.some(g => g.includes("borders"))) noFlags.push("borders, mockups, frames");
+      if (state.guardrails.some(g => g.includes("watermarks"))) noFlags.push("watermarks, extra floating text");
+
+      const mj = `Commercial studio ad for ${state.brandName}, ${state.productDesc || "hero product"}, ${state.backdropStyle.toLowerCase()} from ${hexToDescriptiveColor(state.bgStart)} to ${hexToDescriptiveColor(state.bgEnd)}, ${state.surfaceFinish.toLowerCase()}, ${state.fontStyle.toLowerCase()} ${hexToDescriptiveColor(state.textColor)} text "${state.headline1} ${state.headline2}", ${state.cameraAngle.toLowerCase()}, ${state.lens.toLowerCase()}, ${state.lighting.toLowerCase()}, ${state.qualityBooster.toLowerCase()} --ar ${state.aspectRatio}` +
+        (noFlags.length ? ` --no ${noFlags.join(", ")}` : "");
+
+      return { master, structured, mj };
+    }
+
+    /* =========================================================================
+       6. TEMPLATE GALLERY & RANDOM COMBO / PARTIAL REMIX ENGINE
+       ========================================================================= */
+    function loadTemplate(tplId, closeGallery = false) {
+      const tpl = TEMPLATES_28.find(t => t.id === tplId);
+      if (!tpl) return;
+      state = JSON.parse(JSON.stringify(tpl));
+      activeBrandKey = "";
+      refreshAll();
+      if (closeGallery) closeModal("modal-templates");
+      showToast(`Loaded template: ${tpl.title}`);
+    }
+
+    function openTemplateGallery() {
+      document.getElementById("modal-templates").classList.remove("hidden");
+      renderTemplateGallery();
+    }
+
+    function renderTemplateGallery() {
+      const cats = ["All", ...new Set(TEMPLATES_28.map(t => t.category))];
+      document.getElementById("template-category-tabs").innerHTML = cats.map(c => {
+        const count = c === "All" ? TEMPLATES_28.length : TEMPLATES_28.filter(t => t.category === c).length;
+        const active = activeGalleryCategory === c;
+        return `<button onclick="activeGalleryCategory='${c}'; renderTemplateGallery();" class="px-3 py-1 rounded-full text-[11px] font-semibold transition ${active ? 'bg-ui-accent text-ui-accentFg' : 'bg-ui-panel border border-ui-border text-ui-sub hover:text-ui-text'}">${c} (${count})</button>`;
+      }).join("");
+
+      const q = (document.getElementById("template-search").value || "").toLowerCase().trim();
+      const filtered = TEMPLATES_28.filter(t => {
+        const catOk = activeGalleryCategory === "All" || t.category === activeGalleryCategory;
+        const qOk = !q || [t.title, t.desc, t.category, t.brandName, t.aspectRatio, t.mode, t.productDesc].join(" ").toLowerCase().includes(q);
+        return catOk && qOk;
+      });
+
+      const grid = document.getElementById("template-gallery-grid");
+      grid.innerHTML = !filtered.length
+        ? `<div class="col-span-full text-center py-12 text-xs text-ui-muted">No templates match "${q}". Try another keyword.</div>`
+        : filtered.map(t => `
+          <button type="button" onclick="loadTemplate('${t.id}', true)" class="group text-left bg-ui-input hover:bg-ui-elevated border border-ui-border hover:border-ui-accent rounded-2xl overflow-hidden transition flex flex-col">
+            <div class="h-24 w-full relative p-3 flex flex-col justify-between" style="background: linear-gradient(135deg, ${t.bgStart}, ${t.bgEnd}); color: ${t.textColor};">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-black/30 backdrop-blur-sm text-white">${t.category.split(' ')[0]}</span>
+                <div class="flex items-center gap-1">
+                  <span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-black/35 text-white">${t.mode}</span>
+                  <span class="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-black/35 text-white">${t.aspectRatio}</span>
+                </div>
+              </div>
+              <div class="font-display font-bold text-lg leading-none tracking-tight uppercase opacity-95 truncate">${t.headline1} ${t.headline2}</div>
+            </div>
+            <div class="p-3.5 flex-1 flex flex-col justify-between gap-1.5">
+              <div class="text-xs font-bold text-ui-text group-hover:text-ui-accent transition leading-snug">${t.title}</div>
+              <p class="text-[11px] text-ui-muted leading-relaxed line-clamp-2">${t.desc}</p>
+            </div>
+          </button>
+        `).join("");
+    }
+
+    function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+    function fullRandomCombo() {
+      const base = JSON.parse(JSON.stringify(pick(TEMPLATES_28)));
+      const pal = pick(DESIGNER_PALETTES);
+      const ar = pick(ASPECT_RATIOS).id;
+      const hl = pick(RANDOM_HEADLINES);
+      state = {
+        ...base,
+        aspectRatio: ar,
+        layoutMode: (ar === "16:9" || ar === "21:9") ? "Widescreen Left-Copy / Right-Product" : (ar === "9:16" ? "Vertical Top-Header Showcase" : "Editorial Centerpiece"),
+        showSideLabel: ar === "9:16",
+        bgStart: pal.bgStart,
+        bgEnd: pal.bgEnd,
+        textColor: pal.textColor,
+        headline1: hl[0],
+        headline2: hl[1],
+        subline: hl[2],
+        lighting: pick(["Soft directional studio key & fill", "Dramatic rim & sculptural key light", "Warm golden hour window glow", "High-key crisp luxury softbox", "Moody editorial chiaroscuro"]),
+        cameraAngle: pick(["Eye-level commercial hero", "Slight low-angle monumental", "45° three-quarter studio", "Macro close-up detail"]),
+        lens: pick(["85mm f/2.8 commercial prime", "50mm f/1.8 natural studio", "100mm macro product lens", "35mm architectural wide"])
+      };
+      refreshAll();
+      showToast(`Random Combo: ${state.brandName} • ${pal.name} (${ar})`);
+    }
+
+    function remixKeepBrand() {
+      const ar = pick(ASPECT_RATIOS).id;
+      const hl = pick(RANDOM_HEADLINES);
+      state.aspectRatio = ar;
+      state.layoutMode = (ar === "16:9" || ar === "21:9") ? "Widescreen Left-Copy / Right-Product" : (ar === "9:16" ? "Vertical Top-Header Showcase" : "Editorial Centerpiece");
+      state.showSideLabel = ar === "9:16";
+      state.headline1 = hl[0];
+      state.headline2 = hl[1];
+      state.subline = hl[2];
+      state.cameraAngle = pick(["Eye-level commercial hero", "Slight low-angle monumental", "45° three-quarter studio"]);
+      state.lens = pick(["85mm f/2.8 commercial prime", "50mm f/1.8 natural studio", "35mm architectural wide"]);
+      state.lighting = pick(["Soft directional studio key & fill", "Dramatic rim & sculptural key light", "Warm golden hour window glow", "High-key crisp luxury softbox"]);
+      state.surfaceFinish = pick(["Seamless Matte Studio Floor", "Honed Travertine Stone", "Dark Reflective Obsidian Glass", "Warm Natural Walnut Wood"]);
+      refreshAll();
+      showToast(`Kept ${state.brandName} — Remixed scene & lighting (${ar})`);
+    }
+
+    function remixPaletteOnly() {
+      const pal = pick(DESIGNER_PALETTES);
+      state.bgStart = pal.bgStart;
+      state.bgEnd = pal.bgEnd;
+      state.textColor = pal.textColor;
+      refreshAll();
+      showToast(`Remixed Palette: ${pal.name}`);
+    }
+
+    function remixCameraLighting() {
+      state.cameraAngle = pick(["Eye-level commercial hero", "Slight low-angle monumental", "45° three-quarter studio", "Macro close-up detail", "Overhead architectural flat-lay"]);
+      state.lens = pick(["85mm f/2.8 commercial prime", "50mm f/1.8 natural studio", "100mm macro product lens", "35mm architectural wide"]);
+      state.lighting = pick(["Soft directional studio key & fill", "Dramatic rim & sculptural key light", "Warm golden hour window glow", "High-key crisp luxury softbox", "Moody editorial chiaroscuro"]);
+      state.shadowQuality = pick(["Realistic soft cast shadows on the floor", "Crisp grounded contact shadows", "Subtle glossy mirror reflection", "Floating studio drop shadow"]);
+      refreshAll();
+      showToast("Remixed Camera & Lighting Rig");
+    }
+
+    function remixCopyLayout() {
+      const hl = pick(RANDOM_HEADLINES);
+      state.headline1 = hl[0];
+      state.headline2 = hl[1];
+      state.subline = hl[2];
+      state.layoutMode = pick(["Vertical Top-Header Showcase", "Widescreen Left-Copy / Right-Product", "Editorial Centerpiece", "Bold Split Grid", "Minimalist Floating Hero"]);
+      state.fontStyle = pick(["Giant Bold Condensed Uppercase", "Editorial High-Contrast Serif", "Clean Modern Geometric Sans"]);
+      refreshAll();
+      showToast(`Remixed Copy: ${hl[0]} ${hl[1]}`);
+    }
+
+    /* =========================================================================
+       7. UI RENDERERS & LIVE WIREFRAME
+       ========================================================================= */
+    function renderInteractiveControls() {
+      // 6 Featured Templates Strip
+      const featuredIds = ["t1", "t3", "t10", "t12", "t17", "t26"];
+      document.getElementById("featured-templates-strip").innerHTML = featuredIds.map(id => {
+        const t = TEMPLATES_28.find(x => x.id === id);
+        return `
+          <button type="button" onclick="loadTemplate('${t.id}')" class="shrink-0 w-44 p-2.5 rounded-xl bg-ui-input hover:bg-ui-elevated border border-ui-border hover:border-ui-accent text-left transition flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-lg shrink-0 border border-white/20" style="background: linear-gradient(135deg, ${t.bgStart}, ${t.bgEnd});"></span>
+            <div class="min-w-0">
+              <div class="text-[11px] font-semibold text-ui-text truncate">${t.headline1} ${t.headline2}</div>
+              <div class="text-[9px] text-ui-muted truncate">${t.aspectRatio} • ${t.mode.toUpperCase()}</div>
+            </div>
+          </button>
+        `;
+      }).join("");
+
+      // Section A: Brand Presets
+      document.getElementById("brand-presets-grid").innerHTML = Object.entries(BRAND_PRESETS).map(([k, p]) => {
+        const tpl = TEMPLATES_28.find(t => t.id === p.tplId);
+        const active = activeBrandKey === k;
+        return `
+          <button type="button" onclick="applyBrandPreset('${k}')" class="p-3 rounded-xl border text-left transition flex items-center gap-2.5 ${active ? 'border-ui-accent bg-ui-accentSoft' : 'border-ui-border bg-ui-input hover:border-ui-borderStrong'}">
+            <span class="w-7 h-7 rounded-lg shrink-0 border border-white/20" style="background: linear-gradient(135deg, ${tpl.bgStart}, ${tpl.bgEnd});"></span>
+            <div class="min-w-0">
+              <div class="text-xs font-semibold text-ui-text truncate">${p.name}</div>
+              <div class="text-[10px] text-ui-muted truncate">${p.tag}</div>
+            </div>
+          </button>
+        `;
+      }).join("");
+
+      const custom = loadCustomBrands();
+      const customKeys = Object.keys(custom);
+      document.getElementById("custom-brands-wrap").classList.toggle("hidden", !customKeys.length);
+      document.getElementById("custom-brands-list").innerHTML = customKeys.map(k => `
+        <div class="inline-flex items-center gap-1.5 pl-3 pr-1.5 py-1 rounded-full border text-xs ${activeBrandKey === k ? 'border-ui-accent bg-ui-accentSoft text-ui-text' : 'border-ui-border bg-ui-input text-ui-sub'}">
+          <button type="button" onclick="applyCustomBrand('${k}')" class="font-medium hover:text-ui-text">${custom[k].name}</button>
+          <button type="button" onclick="deleteCustomBrand('${k}')" class="w-4 h-4 rounded-full hover:bg-red-500/20 hover:text-red-400 flex items-center justify-center text-[11px]">&times;</button>
+        </div>
+      `).join("");
+
+      // Section B: Aspect Ratios
+      document.getElementById("aspect-selector").innerHTML = ASPECT_RATIOS.map(a => {
+        const active = state.aspectRatio === a.id;
+        return `
+          <button type="button" onclick="selectAspectRatio('${a.id}')" class="p-2 rounded-xl border flex flex-col items-center justify-center gap-1 transition ${active ? 'border-ui-accent bg-ui-accentSoft text-ui-text' : 'border-ui-border bg-ui-input text-ui-muted hover:border-ui-borderStrong hover:text-ui-text'}">
+            <div class="border-2 rounded-[3px] ${active ? 'border-ui-accent bg-ui-accentSoft' : 'border-ui-borderStrong'}" style="width:${a.w}px; height:${a.h}px;"></div>
+            <span class="text-[11px] font-bold leading-none mt-0.5">${a.label}</span>
+            <span class="text-[9px] opacity-80 text-center leading-tight">${a.sub}</span>
+          </button>
+        `;
+      }).join("");
+
+      // Section E: Quick Products & Guardrails
+      document.getElementById("quick-product-chips").innerHTML = QUICK_PRODUCTS.map((p, i) => `
+        <button type="button" onclick="applyQuickProduct(${i})" class="px-2.5 py-1 rounded-full bg-ui-input hover:bg-ui-elevated border border-ui-border text-[11px] text-ui-sub hover:text-ui-text transition">+ ${p.label}</button>
+      `).join("");
+
+      document.getElementById("guardrails-chips").innerHTML = GUARDRAIL_OPTIONS.map(g => {
+        const active = state.guardrails.includes(g);
+        return `
+          <button type="button" onclick="toggleGuardrail('${g}')" class="px-3 py-1.5 rounded-full border text-[11px] font-medium flex items-center gap-1.5 ${active ? 'border-ui-accent bg-ui-accentSoft text-ui-text' : 'border-ui-border bg-ui-input text-ui-muted'}">
+            <span class="w-1.5 h-1.5 rounded-full ${active ? 'bg-ui-accent' : 'bg-ui-borderStrong'}"></span>${g}
+          </button>
+        `;
+      }).join("");
+    }
+
+    function syncInputsFromState() {
+      const setV = (id, v) => { const e = document.getElementById(id); if (e) e.value = v || ""; };
+      const setC = (id, v) => { const e = document.getElementById(id); if (e) e.checked = !!v; };
+
+      setV("inp-layoutMode", state.layoutMode);
+      setC("inp-showSideLabel", state.showSideLabel);
+      setV("inp-brandName", state.brandName);
+      setV("inp-brandSub", state.brandSub);
+      setV("inp-logoDesc", state.logoDesc);
+      setV("inp-headline1", state.headline1);
+      setV("inp-headline2", state.headline2);
+      setV("inp-fontStyle", state.fontStyle);
+      setV("inp-subline", state.subline);
+      setV("inp-sideLabel", state.sideLabel);
+      setV("inp-sideIcon", state.sideIcon);
+      setV("inp-bottomCta", state.bottomCta);
+
+      setV("inp-backdropStyle", state.backdropStyle);
+      setV("inp-surfaceFinish", state.surfaceFinish);
+      ["bgStart", "bgEnd", "textColor"].forEach(k => {
+        setV("pick-" + k, state[k]);
+        setV("hex-" + k, state[k]);
+        const n = document.getElementById("name-" + k);
+        if (n) n.textContent = hexToDescriptiveColor(state[k]);
+      });
+      setC("inp-includeHex", state.includeHex);
+
+      setV("inp-productDesc", state.productDesc);
+      setV("inp-cameraAngle", state.cameraAngle);
+      setV("inp-lens", state.lens);
+      setV("inp-lighting", state.lighting);
+      setV("inp-shadowQuality", state.shadowQuality);
+      setV("inp-qualityBooster", state.qualityBooster);
+
+      setV("inp-videoDuration", state.videoDuration);
+      setV("inp-videoCamera", state.videoCamera);
+      setV("inp-videoMotion", state.videoMotion);
+      setV("inp-videoPacing", state.videoPacing);
+      setV("inp-videoAudio", state.videoAudio);
+
+      const isVid = state.mode === "video";
+      document.getElementById("section-video").classList.toggle("hidden", !isVid);
+      document.getElementById("preview-video-badge").classList.toggle("hidden", !isVid);
+      document.getElementById("badge-video-hex").classList.toggle("hidden", !isVid);
+      document.getElementById("side-label-fields").classList.toggle("hidden", !state.showSideLabel);
+
+      document.getElementById("btn-mode-image").className = `px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 ${!isVid ? 'bg-ui-accent text-ui-accentFg shadow-sm' : 'text-ui-muted hover:text-ui-text'}`;
+      document.getElementById("btn-mode-video").className = `px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 ${isVid ? 'bg-ui-accent text-ui-accentFg shadow-sm' : 'text-ui-muted hover:text-ui-text'}`;
+      document.getElementById("history-badge").textContent = loadHistory().length;
+    }
+
+    function updateWireframeAndPrompt() {
+      const canvas = document.getElementById("wireframe-canvas");
+      const [wR, hR] = state.aspectRatio.split(":").map(Number);
+      canvas.style.aspectRatio = `${wR} / ${hR}`;
+      if (wR >= hR) { canvas.style.width = "100%"; canvas.style.height = "auto"; canvas.style.maxHeight = "315px"; }
+      else { canvas.style.height = "325px"; canvas.style.width = "auto"; }
+      canvas.style.background = `linear-gradient(155deg, ${state.bgStart} 0%, ${state.bgEnd} 100%)`;
+      canvas.style.color = state.textColor;
+      document.getElementById("preview-ar-badge").textContent = state.aspectRatio;
+
+      const hBlock = document.getElementById("wf-headline-block");
+      hBlock.classList.remove("font-display", "font-serif", "font-sans", "font-mono");
+      if (state.fontStyle.includes("Condensed")) hBlock.classList.add("font-display");
+      else if (state.fontStyle.includes("Serif")) hBlock.classList.add("font-serif");
+      else if (state.fontStyle.includes("Mono")) hBlock.classList.add("font-mono");
+      else hBlock.classList.add("font-sans");
+
+      document.getElementById("wf-brand-name").textContent = state.brandName || "BRAND NAME";
+      document.getElementById("wf-brand-sub").textContent = state.brandSub || "";
+      document.getElementById("wf-logo-icon").textContent = (state.brandName || "AD").split(" ").map(w => w[0]).join("").slice(0,2).toUpperCase();
+      document.getElementById("wf-side-wrap").classList.toggle("hidden", !state.showSideLabel);
+      document.getElementById("wf-side-text").textContent = state.sideLabel || "";
+
+      const isWide = state.aspectRatio === "16:9" || state.aspectRatio === "21:9" || state.layoutMode.includes("Widescreen");
+      const stage = document.getElementById("wf-stage");
+      const brandBlock = document.getElementById("wf-brand-block");
+      const subEl = document.getElementById("wf-subline");
+      document.getElementById("wf-h1").textContent = state.headline1;
+      document.getElementById("wf-h2").textContent = state.headline2;
+
+      if (isWide) {
+        stage.className = "relative flex-1 flex flex-row items-center justify-between gap-3 px-2";
+        hBlock.classList.remove("text-center"); hBlock.classList.add("text-left");
+        brandBlock.classList.remove("text-center"); brandBlock.classList.add("text-left", "px-2");
+        document.getElementById("wf-logo-icon").classList.remove("mx-auto");
+        document.getElementById("wf-product-zone").className = "relative z-20 flex flex-col items-center shrink-0";
+        subEl.textContent = state.subline; subEl.classList.toggle("hidden", !state.subline.trim());
+      } else {
+        stage.className = "relative flex-1 flex flex-col items-center justify-center my-1";
+        hBlock.classList.remove("text-left"); hBlock.classList.add("text-center");
+        brandBlock.classList.remove("text-left", "px-2"); brandBlock.classList.add("text-center");
+        document.getElementById("wf-logo-icon").classList.add("mx-auto");
+        document.getElementById("wf-product-zone").className = "relative z-20 -mt-3 flex flex-col items-center";
+        subEl.classList.add("hidden");
+      }
+
+      const ctaEl = document.getElementById("wf-bottom-cta");
+      ctaEl.textContent = state.bottomCta;
+      ctaEl.classList.toggle("hidden", !state.bottomCta.trim() || isWide);
+
+      // Mastery Score (5 readiness badges)
+      const checks = [
+        { label: "Brand", ok: !!state.brandName.trim() },
+        { label: "Palette", ok: !!state.bgStart && !!state.textColor },
+        { label: "Subject", ok: state.productDesc.trim().length > 10 },
+        { label: "Lighting/Optics", ok: !!state.lighting && !!state.lens },
+        { label: "Guardrails", ok: state.guardrails.length >= 2 }
+      ];
+      const pct = Math.round((checks.filter(c => c.ok).length / checks.length) * 100);
+      document.getElementById("mastery-score-text").textContent = pct + "%";
+      document.getElementById("mastery-bar").style.width = pct + "%";
+      document.getElementById("mastery-tags").innerHTML = checks.map(c => `
+        <span class="text-[10px] px-2 py-0.5 rounded-md border ${c.ok ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-500' : 'bg-amber-500/10 border-amber-500/30 text-amber-500'}">${c.ok ? '✓' : '!'} ${c.label}</span>
+      `).join("");
+
+      const prompts = generatePrompts();
+      const out = document.getElementById("prompt-output");
+      out.value = prompts[activeOutputTab];
+      document.getElementById("char-count").textContent = `${out.value.length} chars`;
+      saveStateAuto();
+    }
+
+    function refreshAll() {
+      renderInteractiveControls();
+      syncInputsFromState();
+      updateWireframeAndPrompt();
+    }
+
+    /* =========================================================================
+       8. INTERACTION HANDLERS, HISTORY & MODALS
+       ========================================================================= */
+    function updateField(k, v) { state[k] = v; syncInputsFromState(); updateWireframeAndPrompt(); }
+    function setMode(m) { state.mode = m; state.includeHex = m === "image"; refreshAll(); showToast(m === "video" ? "Video Ad Mode active" : "Image Ad Mode active"); }
+    function selectAspectRatio(ar) {
+      state.aspectRatio = ar;
+      state.layoutMode = (ar === "16:9" || ar === "21:9") ? "Widescreen Left-Copy / Right-Product" : (ar === "9:16" ? "Vertical Top-Header Showcase" : "Editorial Centerpiece");
+      state.showSideLabel = ar === "9:16";
+      refreshAll();
+    }
+    function applyBrandPreset(k) { activeBrandKey = k; loadTemplate(BRAND_PRESETS[k].tplId); activeBrandKey = k; renderInteractiveControls(); }
+    function applyCustomBrand(k) { const c = loadCustomBrands(); if (c[k]) { activeBrandKey = k; state = JSON.parse(JSON.stringify(c[k])); refreshAll(); showToast(`Loaded ${c[k].name}`); } }
+    function saveCustomBrand() {
+      const name = document.getElementById("inp-custom-brand-name").value.trim();
+      if (!name) return showToast("Enter a brand name");
+      const c = loadCustomBrands(), id = "custom_" + Date.now();
+      c[id] = { ...JSON.parse(JSON.stringify(state)), name };
+      localStorage.setItem("adcraft_custom_brands_v3", JSON.stringify(c));
+      activeBrandKey = id; closeModal("modal-save-brand");
+      document.getElementById("inp-custom-brand-name").value = "";
+      refreshAll(); showToast(`Saved "${name}"`);
+    }
+    function deleteCustomBrand(k) { const c = loadCustomBrands(); delete c[k]; localStorage.setItem("adcraft_custom_brands_v3", JSON.stringify(c)); refreshAll(); showToast("Deleted custom brand"); }
+    function syncColor(k, hex) { state[k] = hex.toUpperCase(); document.getElementById("hex-"+k).value = state[k]; document.getElementById("name-"+k).textContent = hexToDescriptiveColor(state[k]); updateWireframeAndPrompt(); }
+    function syncHex(k, val) { if (/^#[0-9A-Fa-f]{6}$/.test(val)) { state[k] = val.toUpperCase(); document.getElementById("pick-"+k).value = state[k]; document.getElementById("name-"+k).textContent = hexToDescriptiveColor(state[k]); updateWireframeAndPrompt(); } }
+    function applyQuickProduct(i) { state.productDesc = QUICK_PRODUCTS[i].text; document.getElementById("inp-productDesc").value = state.productDesc; updateWireframeAndPrompt(); showToast(`Loaded ${QUICK_PRODUCTS[i].label}`); }
+    function toggleGuardrail(g) { state.guardrails = state.guardrails.includes(g) ? state.guardrails.filter(x => x !== g) : [...state.guardrails, g]; renderInteractiveControls(); updateWireframeAndPrompt(); }
+    function setOutputTab(t) {
+      activeOutputTab = t;
+      ["master", "structured", "mj"].forEach(x => document.getElementById("tab-"+x).className = `flex-1 py-1.5 px-2 rounded-lg text-[11px] font-semibold ${x === t ? 'bg-ui-panel text-ui-text shadow-sm' : 'text-ui-muted hover:text-ui-text'}`);
+      updateWireframeAndPrompt();
+    }
+    function toggleAccordion(id) { document.getElementById(id).classList.toggle("hidden"); document.getElementById("icon-"+id).classList.toggle("rotate-180"); }
+
+    function copyTextSafe(text) {
+      const ta = document.createElement("textarea"); ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); } catch {} document.body.removeChild(ta);
+    }
+    function copyPrompt() {
+      copyTextSafe(document.getElementById("prompt-output").value);
+      document.getElementById("icon-copy-default").classList.add("hidden");
+      document.getElementById("icon-copy-check").classList.remove("hidden");
+      document.getElementById("copy-btn-label").textContent = "Copied!";
+      showToast("Prompt copied to clipboard!");
+      setTimeout(() => {
+        document.getElementById("icon-copy-default").classList.remove("hidden");
+        document.getElementById("icon-copy-check").classList.add("hidden");
+        document.getElementById("copy-btn-label").textContent = "Copy Prompt";
+      }, 1800);
+    }
+    function downloadPrompt() {
+      const blob = new Blob([document.getElementById("prompt-output").value], { type: "text/plain" });
+      const url = URL.createObjectURL(blob), a = document.createElement("a");
+      a.href = url; a.download = `${(state.brandName || "adcraft").toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${state.aspectRatio.replace(":", "x")}.txt`;
+      a.click(); URL.revokeObjectURL(url); showToast("Downloaded .txt prompt");
+    }
+    function saveToHistory() {
+      const h = loadHistory(), prompts = generatePrompts();
+      h.unshift({ id: Date.now(), time: new Date().toLocaleString(), brand: state.brandName || "Untitled", mode: state.mode, ar: state.aspectRatio, prompt: prompts[activeOutputTab], snapshot: JSON.parse(JSON.stringify(state)) });
+      localStorage.setItem("adcraft_history_v3", JSON.stringify(h.slice(0, 40)));
+      document.getElementById("history-badge").textContent = h.length;
+      showToast("Saved to Prompt History");
+    }
+    function openHistoryDrawer() {
+      renderHistoryList();
+      document.getElementById("history-drawer-backdrop").classList.remove("hidden");
+      document.getElementById("history-drawer").classList.remove("translate-x-full");
+    }
+    function closeHistoryDrawer() {
+      document.getElementById("history-drawer-backdrop").classList.add("hidden");
+      document.getElementById("history-drawer").classList.add("translate-x-full");
+    }
+    function renderHistoryList() {
+      const q = (document.getElementById("history-search").value || "").toLowerCase().trim();
+      const history = loadHistory();
+      const filtered = history.map((h, i) => ({ ...h, idx: i })).filter(h => !q || (h.brand + " " + h.prompt + " " + h.ar + " " + h.mode).toLowerCase().includes(q));
+      document.getElementById("history-list").innerHTML = !filtered.length
+        ? `<p class="text-xs text-ui-muted text-center py-10">No saved prompts found.</p>`
+        : filtered.map(h => `
+          <div class="bg-ui-input border border-ui-border rounded-xl p-3.5 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-ui-text truncate">${h.brand}</span>
+              <span class="text-[10px] px-2 py-0.5 rounded bg-ui-panel border border-ui-border text-ui-sub uppercase shrink-0">${h.mode} • ${h.ar}</span>
+            </div>
+            <div class="text-[10px] text-ui-muted">${h.time}</div>
+            <p class="text-[11px] text-ui-sub font-mono line-clamp-3">${h.prompt}</p>
+            <div class="flex items-center gap-2 pt-1">
+              <button onclick="reloadHistory(${h.idx})" class="px-2.5 py-1 rounded-lg bg-ui-accentSoft text-ui-accent text-[11px] font-semibold">Restore</button>
+              <button onclick="copyHistory(${h.idx})" class="px-2.5 py-1 rounded-lg bg-ui-panel border border-ui-border text-ui-text text-[11px]">Copy</button>
+              <button onclick="deleteHistory(${h.idx})" class="ml-auto text-[11px] text-ui-muted hover:text-red-400">Delete</button>
+            </div>
+          </div>
+        `).join("");
+    }
+    function reloadHistory(i) { const h = loadHistory()[i]; if (h && h.snapshot) { state = JSON.parse(JSON.stringify(h.snapshot)); refreshAll(); closeHistoryDrawer(); showToast("Restored prompt configuration"); } }
+    function copyHistory(i) { const h = loadHistory()[i]; if (h) { copyTextSafe(h.prompt); showToast("Copied saved prompt!"); } }
+    function deleteHistory(i) { const h = loadHistory(); h.splice(i, 1); localStorage.setItem("adcraft_history_v3", JSON.stringify(h)); document.getElementById("history-badge").textContent = h.length; renderHistoryList(); }
+    function openModal(id) { if (id === "modal-json") document.getElementById("json-textarea").value = JSON.stringify(state, null, 2); document.getElementById(id).classList.remove("hidden"); }
+    function closeModal(id) { document.getElementById(id).classList.add("hidden"); }
+    function copyJson() { copyTextSafe(document.getElementById("json-textarea").value); showToast("Brand JSON copied!"); }
+    function importJson() { try { state = { ...state, ...JSON.parse(document.getElementById("json-textarea").value) }; refreshAll(); closeModal("modal-json"); showToast("Imported Brand JSON!"); } catch { showToast("Invalid JSON"); } }
+
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      document.getElementById("toast-msg").textContent = msg;
+      el.classList.remove("translate-y-20", "opacity-0");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("translate-y-20", "opacity-0"), 2400);
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      try {
+        applyUiTheme(localStorage.getItem("adcraft_ui_theme") || "obsidian", localStorage.getItem("adcraft_ui_custom_accent"));
+        const saved = localStorage.getItem("adcraft_state_v3");
+        if (saved) state = { ...state, ...JSON.parse(saved) };
+      } catch { applyUiTheme("obsidian", null); }
+      refreshAll();
+    });
+  </script>
+</body>
+</html>
